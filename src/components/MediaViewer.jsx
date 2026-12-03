@@ -125,6 +125,19 @@ function AwardCard({ item, meta, close }) {
 
   const [swipeHandlers, didSwipe] = useSwipe(step, photos.length > 1)
   const [zoomed, setZoomed] = useState(false)
+
+  // The thumbnail strip scrolls sideways on its own; keep the current
+  // photo's thumbnail in view as the photos step.
+  const thumbsRef = useRef(null)
+  useEffect(() => {
+    const strip = thumbsRef.current
+    const thumb = strip?.children[index]
+    if (!thumb) return
+    const left = thumb.offsetLeft - strip.offsetLeft
+    if (left < strip.scrollLeft) strip.scrollTo({ left, behavior: 'smooth' })
+    else if (left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth)
+      strip.scrollTo({ left: left + thumb.offsetWidth - strip.clientWidth, behavior: 'smooth' })
+  }, [index])
   const canZoom = !photo.placeholder
 
   return (
@@ -164,7 +177,7 @@ function AwardCard({ item, meta, close }) {
             )}
           </div>
           {photos.length > 1 && (
-            <ol className="awardCard__thumbs" aria-label="Photos">
+            <ol ref={thumbsRef} className="awardCard__thumbs" aria-label="Photos">
               {photos.map((p, i) => (
                 <li key={p.src ?? i}>
                   <button

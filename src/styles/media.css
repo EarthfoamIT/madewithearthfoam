@@ -315,7 +315,7 @@
 
 .mediaRow {
   display: grid;
-  grid-template-columns: 48px 1fr;
+  grid-template-columns: 48px 1fr 88px;
   gap: 16px;
   padding: 24px 0;
   border-bottom: 1px solid #202122; }
@@ -350,14 +350,15 @@
   text-wrap: pretty; }
 
 .mediaRow__thumb {
-  display: none; }
+  align-self: start;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #202122; }
   @media (min-width: 768px) {
     .mediaRow__thumb {
-      display: block;
       aspect-ratio: 4 / 3;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #202122; } }
+      border-radius: 12px; } }
   .mediaRow__thumb img, .mediaCard__thumb img {
     width: 100%;
     height: 100%;
@@ -723,6 +724,7 @@
 .modal.mediaViewer--card {
   width: min(92vw, 1040px);
   max-height: 92vh;
+  overflow-x: hidden;
   overflow-y: auto;
   /* Page black with a thin outline, so the card stands off the backdrop. */
   border: 1px solid #313131;
@@ -803,10 +805,23 @@
     height: 36px;
     border-color: transparent; }
 
+.awardCard__media {
+  /* Lets the thumbnail strip scroll instead of widening the card. */
+  min-width: 0; }
+
+/* One row; when there are more than fit, only this strip scrolls sideways. */
 .awardCard__thumbs {
+  position: relative;
   display: flex;
   gap: 8px;
-  margin-top: 8px; }
+  margin-top: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none; }
+  .awardCard__thumbs::-webkit-scrollbar {
+    display: none; }
+  .awardCard__thumbs li {
+    flex: none; }
   .awardCard__thumbs button {
     display: block;
     width: 72px;
