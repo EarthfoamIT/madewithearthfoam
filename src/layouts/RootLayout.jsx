@@ -23,7 +23,7 @@ export default function RootLayout() {
         <Outlet context={{ setHeroVisible }} />
       </main>
       <Carousel />
-      <Newsletter />
+      {/* <Newsletter /> */}
       <Footer />
       <ChatBot />
       {/* Every page loaded straight from the address bar gets the key
