@@ -1,18 +1,16 @@
 import { Link } from 'react-router'
-import badge from '../assets/graphics/badge.svg'
 import { ADDRESS_LINES, CONTACT } from '../data/site.js'
+import Badge from './Badge.jsx'
 import Tagline from './Tagline.jsx'
 
 export default function Footer() {
   return (
     <footer className="pt-5 pb-5 lg:pt-10 lg:pb-10 bt1-gray1">
       <div className="content contentgrid">
-        <img
-          src={badge}
-          width="161"
-          height="216"
+        <Badge
           alt="Made with Earthfoam"
-          className="col-start-1 col-span-1 lg:w-full h-auto ml-a mr-a"
+          className="lg:w-full h-auto"
+          wrapperClassName="col-start-1 col-span-1 lg:w-full ml-a mr-a"
         />
 
         <div className="lg:col-start-2 lg:col-span-2 lg:pl-3 text-center lg:text-left mb-5 lg:mb-0">

@@ -384,6 +384,34 @@ main .header .header__sinhala {
       padding-top: 16px;
       padding-bottom: 16px; } }
 
+/* Christmas seal (Badge.jsx): the plain seal keeps its place, hidden, and
+   the festive art is laid over it. The art's frame is bigger than the seal
+   (room for the hat, lights and holly), so it's scaled and shifted until the
+   seal inside it lines up with the hidden one. */
+.badgeChristmas {
+  position: relative;
+  display: inline-block;
+  vertical-align: top; }
+  .badgeChristmas > img {
+    visibility: hidden; }
+
+.badgeChristmas__art {
+  position: absolute;
+  top: -36.2%;
+  left: -42.3%;
+  width: 184.4%;
+  max-width: none;
+  height: auto;
+  pointer-events: none; }
+
+/* The header is too short for the hat over a full-size seal, and its height
+   is fixed (other parts of the site rely on it), so there the festive seal
+   is drawn 12% smaller, resting on the same bottom line. The origin is the
+   bottom centre of the seal within the art. */
+.header .badgeChristmas__art {
+  transform: scale(0.88);
+  transform-origin: 50.2% 85.1%; }
+
 /* Made with Earthfoam seal. Bigger over the hero, where there's room. */
 .header__logo {
   display: block;

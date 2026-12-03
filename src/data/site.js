@@ -47,3 +47,10 @@ export const HERO_VIDEOS = {
     type: 'video/webm',
   },
 }
+
+// When the Made with Earthfoam seal wears its Christmas hat (see Badge.jsx):
+// [month, day], inclusive, wrapping over New Year.
+export const CHRISTMAS = {
+  from: [12, 1],
+  to: [1, 6],
+}

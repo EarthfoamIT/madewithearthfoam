@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import badge from '../assets/graphics/badge.svg'
 import fairForLife from '../assets/graphics/fair-for-life.webp'
+import Badge from './Badge.jsx'
 import Tagline from './Tagline.jsx'
 
 // `hero` is the transparent copy over the home page video. Its shortcuts
@@ -11,7 +11,7 @@ import Tagline from './Tagline.jsx'
 export default function Header({ style, hero = false }) {
   const homeLink = (
     <Link to="/" aria-label="Made with Earthfoam home">
-      <img src={badge} alt="" className="header__logo" width="161" height="216" />
+      <Badge className="header__logo" />
     </Link>
   )
   return (
