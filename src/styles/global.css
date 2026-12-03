@@ -437,7 +437,10 @@ main .header .header__actions {
   flex-direction: column;
   align-items: flex-end;
   justify-content: flex-start;
-  gap: 12px; }
+  gap: 24px; }
+  @media (min-width: 1024px) {
+    main .header .header__actions {
+      gap: 20px; } }
 
 /* No 1440px cap here, so on wide screens the seals stay in the hero's
    right corner instead of drifting inward with the centred content box. */
