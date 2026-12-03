@@ -1,5 +1,4 @@
 import carousel02 from '../assets/images/carousel-02.webp'
-import carousel03 from '../assets/images/carousel-03.webp'
 import foamBlock from '../assets/images/foam-block.webp'
 import healthcareMedicalCamp from '../assets/images/healthcare-medical-camp.webp'
 import halfHeightPillow01 from '../assets/images/half-height-pillow-01.webp'
@@ -7,25 +6,30 @@ import team from '../assets/images/team.webp'
 import { HERO_VIDEOS } from './site.js'
 import { VIDEOS, youtubeThumbnail } from './videos.js'
 
-// Award photos, one folder per award in assets/images/awards/. Files are
-// numbered in the order the card shows them (the award first, then our
-// people); awardPhotos() keeps that order and pairs each with its alt text.
-const AWARD_PHOTO_URLS = import.meta.glob('../assets/images/awards/*/*.{jpeg,jpg}', {
+// Award and exhibition photos, one folder per entry in
+// assets/images/awards/ and assets/images/exhibitions/. Files are numbered in
+// the order the card shows them (the first is also the thumbnail);
+// awardPhotos() and exhibitionPhotos() keep that order and pair each with its
+// alt text.
+const PHOTO_URLS = import.meta.glob('../assets/images/{awards,exhibitions}/*/*.{jpeg,jpg}', {
   eager: true,
   import: 'default',
 })
 
-function awardPhotos(folder, alts) {
-  const urls = Object.keys(AWARD_PHOTO_URLS)
-    .filter((path) => path.startsWith(`../assets/images/awards/${folder}/`))
+function photosIn(dir, alts) {
+  const urls = Object.keys(PHOTO_URLS)
+    .filter((path) => path.startsWith(`../assets/images/${dir}/`))
     .sort()
-    .map((path) => AWARD_PHOTO_URLS[path])
+    .map((path) => PHOTO_URLS[path])
   return urls.map((src, i) => ({ src, alt: alts[i] ?? '' }))
 }
 
+const awardPhotos = (folder, alts) => photosIn(`awards/${folder}`, alts)
+const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alts)
+
 // Gallery (/gallery).
 //
-// !! SAMPLE CONTENT !! Apart from the videos and awards, every entry below is
+// !! SAMPLE CONTENT !! Apart from the videos, exhibitions and awards, every entry below is
 // a placeholder that shows how the page lays out. Replace them with the real
 // exhibitions, press etc. before launch.
 //
@@ -41,10 +45,10 @@ function awardPhotos(folder, alts) {
 //             filled in.
 //   period    optional label shown instead of a year-only date, e.g. '2022/23'
 //   achievement  awards only: the result, e.g. 'Winner', 'Bronze Award'
-//   photos    awards only: [{ src, alt }], shown in order in the award card,
-//             e.g. the trophy first, then our people at the ceremony. The
-//             first one is also the thumbnail. Until they're added the card
-//             shows two placeholder slides (award, people).
+//   photos    awards and exhibitions: [{ src, alt }], shown in order in the
+//             photo card, e.g. the trophy (or the booth) first, then our
+//             people. The first one is also the thumbnail. Until an award's
+//             are added its card shows two placeholder slides (award, people).
 //   endDate   optional, for multi-day exhibitions and events
 //   location  optional, for exhibitions, events and awards
 //   source    optional, publication or awarding body
@@ -84,16 +88,6 @@ export const mediaItems = [
     youtube: v.youtubeId,
   })),
   {
-    id: 'sample-trade-fair-2027',
-    category: 'exhibitions',
-    title: 'Sample: International bedding trade fair',
-    date: '2027-01-13',
-    endDate: '2027-01-16',
-    location: 'Cologne, Germany',
-    summary: 'Placeholder for an upcoming exhibition. Shows in “Coming up” until the date passes.',
-    image: foamBlock,
-  },
-  {
     id: 'sample-factory-open-day-2026',
     category: 'events',
     title: 'Sample: Factory open day',
@@ -130,15 +124,6 @@ export const mediaItems = [
     video: { src: HERO_VIDEOS.story.src, poster: HERO_VIDEOS.background.poster },
   },
   {
-    id: 'sample-expo-2026',
-    category: 'exhibitions',
-    title: 'Sample: Home and furniture expo',
-    date: '2026-03-10',
-    endDate: '2026-03-13',
-    location: 'Dubai, UAE',
-    image: carousel03,
-  },
-  {
     id: 'sample-article-2026',
     category: 'articles',
     title: 'Sample: Online article about fair trade rubber',
@@ -164,14 +149,50 @@ export const mediaItems = [
     source: 'Newspaper name',
     image: carousel02,
   },
+  // Exhibitions, as sent by Earthfoam.
   {
-    id: 'sample-exhibition-2024',
+    id: 'exhibition-2026-kofurn',
     category: 'exhibitions',
-    title: 'Sample: Natural products exhibition',
-    date: '2024-10-15',
-    endDate: '2024-10-18',
-    location: 'Frankfurt, Germany',
-    image: carousel03,
+    title: 'Kofurn 2026',
+    date: '2026-08-27',
+    endDate: '2026-08-30',
+    location: 'KINTEX, South Korea',
+    photos: exhibitionPhotos('2026-kofurn', [
+      'The Earthfoam booth at Kofurn 2026, with latex sheets, pillows and mattresses on show',
+      'Visitors at the Earthfoam booth at Kofurn 2026',
+      'Mattresses and pillows on display under the “Good sleep grows on trees” wall',
+      'Natural latex foam sheets on display at the booth',
+      'The Earthfoam team with visitors at the booth',
+      'The Earthfoam team with visitors at the booth',
+      'The Earthfoam team at the booth',
+    ]),
+  },
+  {
+    id: 'exhibition-2026-ispa-expo',
+    category: 'exhibitions',
+    title: 'ISPA Expo 2026',
+    date: '2026-03-10',
+    endDate: '2026-03-12',
+    location: 'Orlando, USA',
+    photos: exhibitionPhotos('2026-ispa-expo', [
+      'The Earthfoam team at the booth at ISPA Expo 2026',
+      'The Earthfoam team with visitors at the booth',
+      'The Earthfoam team with visitors at the booth',
+    ]),
+  },
+  {
+    id: 'exhibition-2025-interzum',
+    category: 'exhibitions',
+    title: 'Interzum Cologne 2025',
+    date: '2025-05-20',
+    endDate: '2025-05-23',
+    location: 'Cologne, Germany',
+    photos: exhibitionPhotos('2025-interzum', [
+      'The Earthfoam booth at Interzum Cologne 2025, with pillows, mattresses and latex foam on show',
+      'The “Good to the core” side of the Earthfoam booth',
+      'The Earthfoam team with visitors at the booth',
+      'Visitors at the Earthfoam booth',
+    ]),
   },
   // Awards, as sent by Earthfoam. Only the year is known so far, so dates are
   // 'YYYY' (the later year for split years like 2022/23). Within a year,

@@ -85,7 +85,7 @@ function actionFor(item) {
   if (item.video || item.youtube) return { label: 'Watch', icon: Play }
   if (item.file) return { label: 'Open PDF', icon: Download, href: item.file }
   if (item.href) return { label: 'Read', icon: ArrowUpRight, href: item.href }
-  if (item.image || item.category === 'awards') return { label: 'View', icon: ImageIcon }
+  if (item.image || item.photos?.length || item.category === 'awards') return { label: 'View', icon: ImageIcon }
   return null
 }
 

@@ -229,7 +229,8 @@ export default function MediaViewer({ ref, formatDate }) {
   }))
 
   const meta = item && [formatDate(item), item.source, item.location].filter(Boolean).join(' · ')
-  const isAward = item?.category === 'awards'
+  // Awards, and anything else with photos (exhibitions), open in the photo card.
+  const isAward = item?.category === 'awards' || Boolean(item?.photos?.length)
 
   return (
     <dialog
