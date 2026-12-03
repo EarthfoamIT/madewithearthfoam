@@ -1,50 +1,131 @@
-import { ArrowRight, HandCoins, Hammer, Users } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, MessagesSquare, Vote } from 'lucide-react'
 import { Link } from 'react-router'
 import fairForLife from '../assets/graphics/fair-for-life.webp'
+import deharagodaWater from '../assets/images/deharagoda-water.webp'
+import healthcareMedicalCamp from '../assets/images/healthcare-medical-camp.webp'
+import healthcareWaitingArea from '../assets/images/healthcare-waiting-area.webp'
+import ppeKitDistribution from '../assets/images/ppe-kit-distribution.webp'
 import { certifications } from '../data/certifications.js'
-import { listedProjects } from '../data/projects.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { ArrowUpRightIcon } from '../components/icons.jsx'
 import '../styles/fair-for-life.css'
 
 const fairForLifeCert = certifications.find((cert) => cert.id === 'fair-for-life')
 
-// Figures as stated in the home page's "Our Forests" section.
-const STATS = [
-  { value: '323', label: 'small organic farms in our fair trade network' },
-  { value: '1,700+', label: 'workers employed across the network, and counting' },
-  { value: 'No. 1', label: 'the largest fair trade network in Sri Lanka' },
+// Content from Earthfoam's "Fair For Life - Write Up" (December 2026).
+
+const GROWTH = [
+  { value: '1,848', label: 'organic farmers and growing, up from just 60 in 2020' },
+  { value: '3,000 ha', label: 'of organic land and growing, up from 481.44 hectares in 2020' },
+  { value: '2,714.26 ha', label: 'of organic land active in our ongoing 2025 cycle' },
 ]
 
-const STEPS = [
+const GOVERNANCE = [
   {
-    icon: HandCoins,
-    title: 'We pay into the fund',
-    text: 'As a Fair for Life certified company, we contribute to a Development Fund on top of fair wages and the organic premium.',
+    icon: MessagesSquare,
+    title: 'Grassroots voice',
+    text: 'Farmer groups hold biannual pocket meetings to elect their own fair trade representatives.',
   },
   {
-    icon: Users,
-    title: 'Our people decide',
-    text: 'Factory workers, farmers and tappers choose how the money is spent, on the things that matter most to them.',
+    icon: Vote,
+    title: 'Farmer-led decisions',
+    text: 'Every two years, those representatives elect a 24-member Fair for Life Committee.',
   },
   {
-    icon: Hammer,
-    title: 'The work gets done',
-    text: 'Hospitals, schools and community spaces near our farms and factory, used by everyone who lives there.',
+    icon: ClipboardCheck,
+    title: 'The committee decides',
+    text: 'The committee manages the fund, reviews annual progress and approves new projects.',
   },
 ]
+
+// Where the fund goes. Items with a photo, and a project page that tells
+// more of the story, link to it.
+const FUND_AREAS = [
+  {
+    title: 'Empowering farmers and families',
+    summary: 'We invest directly in farmer livelihoods, workplace safety and education.',
+    items: [
+      {
+        title: 'Better incomes and safer work',
+        text: 'Rain guard subsidies help farmers boost their income, while free personal protective equipment (PPE) and first aid boxes keep them safe in the field.',
+        image: ppeKitDistribution,
+        alt: 'People in Sri Lanka receiving protective equipment',
+        to: '/improving-productivity-and-working-conditions',
+      },
+      {
+        title: 'Health and life coverage',
+        text: 'Annual medical camps pair with critical illness and health insurance, providing Rs. 1,000,000 for accidental death, Rs. 100,000 for natural death and Rs. 2,000 per day for hospitalization.',
+        image: healthcareMedicalCamp,
+        alt: 'A crowd of people in Sri Lanka waiting at a medical camp',
+        to: '/increasing-access-to-healthcare',
+      },
+      {
+        title: 'Education and training',
+        text: 'Alongside hands-on farmer training, we provide annual school kits for the children of farmers and factory staff, including 2,000 school bags for member families and 1,500 for students in Dithva in 2026.',
+      },
+    ],
+  },
+  {
+    title: 'Strengthening local communities',
+    summary: 'From hospitals to classrooms, our farmers direct funds where neighbors need them most.',
+    items: [
+      {
+        title: 'Healthcare',
+        text: 'Covered the Emergency Treatment Unit at Eheliyagoda Base Hospital, built a roofed waiting area with seating at Badalkumbura District Hospital, and ran a dengue prevention program in Ellawala.',
+        image: healthcareWaitingArea,
+        alt: 'People sitting in the covered waiting area at Badalkumbura Hospital',
+        to: '/increasing-access-to-healthcare',
+      },
+      {
+        title: 'Schools',
+        text: 'Installed clean drinking water at Ellawala Deheragoda School, constructed a new building for Medagama Keenagoda School, and renovated the playground at Ellawala Pahalagama School.',
+        image: deharagodaWater,
+        alt: 'People standing in front of the new well at Ellawala Deheragoda School',
+        to: '/strengthening-the-community',
+      },
+      {
+        title: 'Community care',
+        text: 'Built a side wall for Kanuggala Community Hall, constructed a pagoda for Halwala Pawrupatha Temple, donated essential supplies to a Paleegala orphanage, and provided daily and training resources to the Badalkumbura Special Needs Training Center.',
+      },
+    ],
+  },
+  {
+    title: 'Protecting our ecosystems',
+    summary:
+      'We channel funds into soil and water conservation, biodiversity protection and deforestation prevention, including distributing ecologically important plants across our farming communities.',
+    items: [],
+  },
+]
+
+const AUDIT = [
+  { value: '66.4%', label: 'Fair for Life audit score in 2020' },
+  { value: '86.20%', label: 'Fair for Life audit score in 2026' },
+]
+
+function Stats({ stats }) {
+  return (
+    <ul className="fflStats">
+      {stats.map((stat, i) => (
+        <li key={stat.label} data-animate="slide-up" data-delay={i + 1}>
+          <p className="fflStats__value">{stat.value}</p>
+          <p className="color-gray7">{stat.label}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export default function FairForLifePage() {
   usePageMeta({
     title: 'Fair for Life | Made With Earthfoam',
     description:
-      'How Earthfoam’s Fair for Life Development Fund supports factory workers, farmers and tappers in Sri Lanka, and the projects they have chosen to build.',
+      'Earthfoam’s Fair for Life program: over $1 million USD remitted into a fund run by our farmers and workers, 1,848 organic farmers, and the projects they have chosen across Sri Lanka.',
     path: '/fair-for-life',
   })
 
   return (
     <section className="fflPage">
-      <div className="content pt-5 pb-6 lg:pt-10 lg:pb-10">
+      <div className="content pt-5 pb-6 lg:pt-10 lg:pb-8">
         {/* Intro */}
         <div className="contentgrid">
           <div className="lg:col-start-1 lg:col-span-4">
@@ -62,13 +143,15 @@ export default function FairForLifePage() {
           </div>
           <div className="lg:col-start-5 lg:col-span-4 mt-3 lg:mt-0 fflPage__intro">
             <p className="h3" data-animate="slide-up" data-delay="2">
-              Fair for Life is the most stringent fair trade certification, and the most impactful one we hold. It
-              covers everyone in our supply chain, from the farmers and tappers in the forest to the team in our
-              factory.
+              The Earth’s most rewarding fair trade rubber program.
             </p>
             <p className="color-gray8" data-animate="slide-up" data-delay="3">
-              Caring for our planet would mean next to nothing if we didn’t care for our people. This is where we show
-              what that looks like on the ground.
+              Caring for our planet means nothing if we don’t care for our people. That’s why we hold the Fair for
+              Life certification, one of the strictest and most impactful fair trade standards in the world.
+            </p>
+            <p className="color-gray8" data-animate="slide-up" data-delay="3">
+              This program protects everyone in our supply chain, from the rubber tappers in the forest to the
+              dedicated team on our factory floor.
             </p>
             <a
               href={fairForLifeCert.href}
@@ -84,21 +167,37 @@ export default function FairForLifePage() {
           </div>
         </div>
 
-        {/* Numbers */}
-        <ul className="fflStats mt-8 lg:mt-10">
-          {STATS.map((stat, i) => (
-            <li key={stat.label} data-animate="slide-up" data-delay={i + 1}>
-              <p className="fflStats__value">{stat.value}</p>
-              <p className="color-gray7">{stat.label}</p>
-            </li>
-          ))}
-        </ul>
+        {/* The fund */}
+        <div className="fflFund mt-8 lg:mt-10" data-animate="slide-up">
+          <p className="fflStats__value">$1M+</p>
+          <div className="fflFund__body">
+            <p className="h3 fflFund__text">
+              remitted to date into a dedicated Fair for Life fund, fully managed by our farmers and workers.
+            </p>
+            <p className="color-gray8 fflFund__note mt-2">
+              These funds go directly toward uplifting local communities, protecting biodiversity and improving
+              livelihoods exactly where we operate.
+            </p>
+          </div>
+        </div>
 
-        {/* How the fund works */}
+        {/* Growth */}
         <div className="fflSection">
-          <h2 className="eyebrow-sm color-gray7 mb-4">How the Development Fund works</h2>
+          <h2 className="eyebrow-sm color-gray7 mb-2">Growing together across Sri Lanka</h2>
+          <p className="h2 fflSection__lede">
+            Our organic rubber network keeps bringing more farmers and land into fair, sustainable production.
+          </p>
+          <Stats stats={GROWTH} />
+        </div>
+
+        {/* Governance */}
+        <div className="fflSection">
+          <h2 className="eyebrow-sm color-gray7 mb-2">Run by farmers, not just for them</h2>
+          <p className="h2 fflSection__lede">
+            Our fair trade fund is governed democratically by the Fair for Life Committee.
+          </p>
           <ol className="fflSteps">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
+            {GOVERNANCE.map(({ icon: Icon, title, text }, i) => (
               <li key={title}>
                 <span className="fflSteps__num eyebrow-sm color-gray7">0{i + 1}</span>
                 <Icon size={24} strokeWidth={1.5} aria-hidden="true" className="fflSteps__icon" />
@@ -109,31 +208,44 @@ export default function FairForLifePage() {
           </ol>
         </div>
 
-        {/* The work */}
+        {/* Where the fund goes */}
         <div className="fflSection">
-          <h2 className="eyebrow-sm color-gray7 mb-2">What the fund has built</h2>
-          <p className="h2 fflSection__lede mb-6 lg:mb-8">Chosen by our people, for their communities.</p>
+          <h2 className="eyebrow-sm color-gray7 mb-2">Where the fund goes</h2>
+          <p className="h2 fflSection__lede">This is what real impact looks like on the ground.</p>
 
-          {listedProjects.map((project) => (
-            <article key={project.slug} className="fflProject">
+          {FUND_AREAS.map((area) => (
+            <article key={area.title} className="fflProject">
               <header className="fflProject__head">
-                <h3 className="h2">{project.title}</h3>
-                <p className="color-gray8 fflProject__summary">{project.summary}</p>
-                <Link to={`/${project.slug}`} className="fflProject__more text-14">
-                  Read the full story <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                </Link>
+                <h3 className="h2">{area.title}</h3>
+                <p className="color-gray8 fflProject__summary">{area.summary}</p>
               </header>
-              <ul className="fflWork">
-                {project.caseStudies.map((study) => (
-                  <li key={study.title} className="fflWork__item">
-                    <img src={study.image} alt={study.alt} width="640" height="480" loading="lazy" />
-                    <h4 className="h4 mt-3 mb-1">{study.title}</h4>
-                    <p className="text-14 color-gray8">{study.text}</p>
-                  </li>
-                ))}
-              </ul>
+              {area.items.length > 0 && (
+                <ul className="fflWork">
+                  {area.items.map((item) => (
+                    <li key={item.title} className={`fflWork__item${item.image ? '' : ' fflWork__item--text'}`}>
+                      {item.image && (
+                        <img src={item.image} alt={item.alt} width="640" height="480" loading="lazy" className="mb-3" />
+                      )}
+                      <h4 className="h4 mb-1">{item.title}</h4>
+                      <p className="text-14 color-gray8">{item.text}</p>
+                      {item.to && (
+                        <Link to={item.to} className="fflProject__more text-14">
+                          Read the full story <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </article>
           ))}
+        </div>
+
+        {/* Audits */}
+        <div className="fflSection">
+          <h2 className="eyebrow-sm color-gray7 mb-2">Audited for real accountability</h2>
+          <p className="h2 fflSection__lede">Independent annual audits keep our promises measurable.</p>
+          <Stats stats={AUDIT} />
         </div>
 
         {/* Next steps */}

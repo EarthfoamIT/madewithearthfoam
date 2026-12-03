@@ -1,5 +1,5 @@
 import { Award, ChevronLeft, ChevronRight, Users, X } from 'lucide-react'
-import { useImperativeHandle, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { youtubeEmbedUrl } from '../data/videos.js'
 import useYouTubeEnded from '../hooks/useYouTubeEnded.js'
 
@@ -8,6 +8,104 @@ const PLACEHOLDER_PHOTOS = [
   { placeholder: Award, alt: 'Photo of the award' },
   { placeholder: Users, alt: 'Photo of our team at the ceremony' },
 ]
+
+// Swipe: a mostly-sideways drag of 40px or more steps a photo. Works for
+// touch, pen and mouse drags alike. Drags that start on a control are left
+// alone. didSwipe() tells a click that follows a swipe apart from a tap.
+function useSwipe(step, enabled) {
+  const start = useRef(null)
+  const swiped = useRef(false)
+  const handlers = enabled
+    ? {
+        onPointerDown: (e) => {
+          swiped.current = false
+          if (e.target.closest('[data-no-swipe]')) return
+          start.current = { x: e.clientX, y: e.clientY }
+        },
+        onPointerUp: (e) => {
+          const from = start.current
+          start.current = null
+          if (!from) return
+          const dx = e.clientX - from.x
+          const dy = e.clientY - from.y
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+            swiped.current = true
+            step(dx < 0 ? 1 : -1)
+          }
+        },
+        onPointerCancel: () => {
+          start.current = null
+        },
+      }
+    : {}
+  return [handlers, () => swiped.current]
+}
+
+// Prev / count / next pill, shared by the award card and the full-size view.
+function PhotoControls({ index, count, step, className }) {
+  return (
+    <div className={className} data-no-swipe>
+      <button type="button" className="mediaIconButton" aria-label="Previous photo" onClick={() => step(-1)}>
+        <ChevronLeft size={20} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <span className="text-14" aria-live="polite">
+        {index + 1} / {count}
+      </span>
+      <button type="button" className="mediaIconButton" aria-label="Next photo" onClick={() => step(1)}>
+        <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+// Full-size view of an award photo, opened on top of the award card by
+// clicking the photo. Shares the card's place in the photos, so closing it
+// leaves the card on the photo last seen. Esc closes just this one.
+function PhotoLightbox({ photos, index, dir, step, onClose }) {
+  const dialogRef = useRef(null)
+  const photo = photos[index]
+  const [swipeHandlers, didSwipe] = useSwipe(step, photos.length > 1)
+
+  useEffect(() => {
+    dialogRef.current?.showModal()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="modal photoLightbox p-0"
+      aria-label={photo.alt || 'Photo'}
+      onClose={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => {
+        // Tapping the dark area around the photo closes; tapping the photo
+        // itself (or ending a swipe) doesn't.
+        if (didSwipe()) return
+        if (e.target === e.currentTarget || e.target.classList.contains('photoLightbox__stage')) {
+          dialogRef.current.close()
+        }
+      }}
+      onKeyDown={(e) => {
+        if (photos.length < 2) return
+        if (e.key === 'ArrowLeft') step(-1)
+        if (e.key === 'ArrowRight') step(1)
+      }}
+    >
+      <button
+        onClick={() => dialogRef.current.close()}
+        className="mediaViewer__close cursor-pointer"
+        aria-label="Close full-size photo"
+      >
+        <X size={22} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <div className="photoLightbox__stage" {...swipeHandlers}>
+        <img key={index} src={photo.src} alt={photo.alt ?? ''} data-dir={dir} draggable="false" />
+      </div>
+      {photos.length > 1 && (
+        <PhotoControls index={index} count={photos.length} step={step} className="photoLightbox__controls" />
+      )}
+    </dialog>
+  )
+}
 
 // Award card: photos on one side (award, then our people), the details on
 // the other, laid out like the case-study cards on the project pages.
@@ -25,104 +123,86 @@ function AwardCard({ item, meta, close }) {
     setIndex((i) => (i + by + photos.length) % photos.length)
   }
 
-  // Swipe: a mostly-sideways drag of 40px or more changes photo. Works for
-  // touch, pen and mouse drags alike.
-  const swipe = useRef(null)
-  const swipeHandlers =
-    photos.length > 1
-      ? {
-          onPointerDown: (e) => {
-            if (e.target.closest('button')) return
-            swipe.current = { x: e.clientX, y: e.clientY }
-          },
-          onPointerUp: (e) => {
-            const start = swipe.current
-            swipe.current = null
-            if (!start) return
-            const dx = e.clientX - start.x
-            const dy = e.clientY - start.y
-            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1)
-          },
-          onPointerCancel: () => {
-            swipe.current = null
-          },
-        }
-      : {}
+  const [swipeHandlers, didSwipe] = useSwipe(step, photos.length > 1)
+  const [zoomed, setZoomed] = useState(false)
+  const canZoom = !photo.placeholder
 
   return (
-    <article
-      className="awardCard"
-      onKeyDown={(e) => {
-        if (photos.length < 2) return
-        if (e.key === 'ArrowLeft') step(-1)
-        if (e.key === 'ArrowRight') step(1)
-      }}
-    >
-      <button onClick={close} className="mediaViewer__close cursor-pointer" aria-label="Close">
-        <X size={22} strokeWidth={1.5} aria-hidden="true" />
-      </button>
+    <>
+      <article
+        className="awardCard"
+        onKeyDown={(e) => {
+          if (photos.length < 2 || zoomed) return
+          if (e.key === 'ArrowLeft') step(-1)
+          if (e.key === 'ArrowRight') step(1)
+        }}
+      >
+        <button onClick={close} className="mediaViewer__close cursor-pointer" aria-label="Close">
+          <X size={22} strokeWidth={1.5} aria-hidden="true" />
+        </button>
 
-      <div className="awardCard__media">
-        <div className="awardCard__photo" {...swipeHandlers}>
-          <div key={index} className="awardCard__slide" data-dir={dir}>
-            {photo.placeholder ? (
-              <span className="mediaThumb__placeholder" role="img" aria-label={photo.alt}>
-                <photo.placeholder size={40} strokeWidth={1.25} aria-hidden="true" />
-              </span>
-            ) : (
-              <img src={photo.src} alt={photo.alt ?? ''} draggable="false" />
+        <div className="awardCard__media">
+          <div className="awardCard__photo" {...swipeHandlers}>
+            <div key={index} className="awardCard__slide" data-dir={dir}>
+              {photo.placeholder ? (
+                <span className="mediaThumb__placeholder" role="img" aria-label={photo.alt}>
+                  <photo.placeholder size={40} strokeWidth={1.25} aria-hidden="true" />
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="awardCard__zoom"
+                  aria-label={`View full size: ${photo.alt || 'photo'}`}
+                  onClick={() => !didSwipe() && setZoomed(true)}
+                >
+                  <img src={photo.src} alt={photo.alt ?? ''} draggable="false" />
+                </button>
+              )}
+            </div>
+            {photos.length > 1 && (
+              <PhotoControls index={index} count={photos.length} step={step} className="awardCard__controls" />
             )}
           </div>
           {photos.length > 1 && (
-            <div className="awardCard__controls">
-              <button type="button" className="mediaIconButton" aria-label="Previous photo" onClick={() => step(-1)}>
-                <ChevronLeft size={20} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-              <span className="text-14" aria-live="polite">
-                {index + 1} / {photos.length}
-              </span>
-              <button type="button" className="mediaIconButton" aria-label="Next photo" onClick={() => step(1)}>
-                <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </div>
+            <ol className="awardCard__thumbs" aria-label="Photos">
+              {photos.map((p, i) => (
+                <li key={p.src ?? i}>
+                  <button
+                    type="button"
+                    aria-label={`Photo ${i + 1}: ${p.alt}`}
+                    aria-current={i === index ? 'true' : undefined}
+                    onClick={() => go(i)}
+                  >
+                    {p.placeholder ? (
+                      <span className="mediaThumb__placeholder" aria-hidden="true">
+                        <p.placeholder size={18} strokeWidth={1.25} />
+                      </span>
+                    ) : (
+                      <img src={p.src} alt="" />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ol>
           )}
         </div>
-        {photos.length > 1 && (
-          <ol className="awardCard__thumbs" aria-label="Photos">
-            {photos.map((p, i) => (
-              <li key={p.src ?? i}>
-                <button
-                  type="button"
-                  aria-label={`Photo ${i + 1}: ${p.alt}`}
-                  aria-current={i === index ? 'true' : undefined}
-                  onClick={() => go(i)}
-                >
-                  {p.placeholder ? (
-                    <span className="mediaThumb__placeholder" aria-hidden="true">
-                      <p.placeholder size={18} strokeWidth={1.25} />
-                    </span>
-                  ) : (
-                    <img src={p.src} alt="" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
 
-      <div className="awardCard__body">
-        {item.achievement && (
-          <p className="eyebrow-sm awardEntry__achievement mb-3">
-            <Award size={13} strokeWidth={1.75} aria-hidden="true" />
-            {item.achievement}
-          </p>
-        )}
-        <h2 className="h3 mb-3">{item.title}</h2>
-        {meta && <p className="text-14 color-gray7">{meta}</p>}
-        {item.summary && <p className="color-gray8 mt-4">{item.summary}</p>}
-      </div>
-    </article>
+        <div className="awardCard__body">
+          {item.achievement && (
+            <p className="eyebrow-sm awardEntry__achievement mb-3">
+              <Award size={13} strokeWidth={1.75} aria-hidden="true" />
+              {item.achievement}
+            </p>
+          )}
+          <h2 className="h3 mb-3">{item.title}</h2>
+          {meta && <p className="text-14 color-gray7">{meta}</p>}
+          {item.summary && <p className="color-gray8 mt-4">{item.summary}</p>}
+        </div>
+      </article>
+      {zoomed && canZoom && (
+        <PhotoLightbox photos={photos} index={index} dir={dir} step={step} onClose={() => setZoomed(false)} />
+      )}
+    </>
   )
 }
 
@@ -157,7 +237,9 @@ export default function MediaViewer({ ref, formatDate }) {
       className={`modal mediaViewer p-0${isAward ? ' mediaViewer--card' : ''}`}
       aria-label={item?.title}
       onClick={(e) => e.target === dialogRef.current && close()}
-      onClose={() => {
+      onClose={(e) => {
+        // The award card's full-size photo is a dialog inside this one.
+        if (e.target !== e.currentTarget) return
         videoRef.current?.pause()
         setItem(null)
       }}

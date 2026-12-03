@@ -1,13 +1,20 @@
-import carousel01 from '../assets/images/carousel-01.webp'
-import carousel02 from '../assets/images/carousel-02.webp'
-import carousel03 from '../assets/images/carousel-03.webp'
-import carousel04 from '../assets/images/carousel-04.webp'
+import carousel01 from '../assets/images/carousel/01.jpeg'
+import carousel02 from '../assets/images/carousel/02.jpeg'
+import carousel03 from '../assets/images/carousel/03.jpeg'
+import carousel04 from '../assets/images/carousel/04.jpeg'
+import carousel05 from '../assets/images/carousel/05.jpeg'
+import carousel06 from '../assets/images/carousel/06.jpeg'
+import carousel08 from '../assets/images/carousel/08.jpeg'
 
+// From the rubber tree to the finished mattress, in order.
 const images = [
-  { src: carousel01, alt: 'the corner of a block of foam' },
-  { src: carousel02, alt: 'closeup of a block of foam' },
-  { src: carousel03, alt: 'closeup shot of a block of foam' },
-  { src: carousel04, alt: 'closeup of foam pillow' },
+  { src: carousel01, alt: 'A farmer tapping a rubber tree' },
+  { src: carousel02, alt: 'A worker at an Earthfoam rubber collection tank' },
+  { src: carousel03, alt: 'Liquid latex being poured into a mould' },
+  { src: carousel04, alt: 'Factory workers in hard hats handling a sheet of latex foam' },
+  { src: carousel05, alt: 'Stacked layers of latex foam' },
+  { src: carousel06, alt: 'Latex foam moving through machines on the factory line' },
+  { src: carousel08, alt: 'A hand resting on a finished Earthfoam mattress' },
 ]
 
 // Endless strip. The images are rendered twice and the `carousel-scroll`

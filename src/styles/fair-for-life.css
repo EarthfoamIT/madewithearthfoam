@@ -1,6 +1,14 @@
 /* Fair for Life page (/fair-for-life). Site palette from global.css:
    gray1 #202122, gray2 #313131, gray7 #9C9A9B, gray8 #BAB8B8, sunset #E68276. */
 
+/* One gap, used on both sides of every divider, so each block sits centred
+   between the line above it and the line below it. */
+.fflPage {
+  --ffl-space: 60px; }
+  @media (min-width: 1024px) {
+    .fflPage {
+      --ffl-space: 80px; } }
+
 .fflPage__seal {
   width: 56px;
   height: auto; }
@@ -30,7 +38,7 @@
 .fflStats {
   display: grid;
   gap: 30px;
-  padding-top: 30px;
+  padding-top: var(--ffl-space);
   border-top: 1px solid #202122; }
   @media (min-width: 768px) {
     .fflStats {
@@ -47,17 +55,34 @@
   color: #E68276;
   margin-bottom: 10px; }
 
-/* Sections */
-.fflSection {
-  margin-top: 80px;
-  padding-top: 30px;
+/* The fund: one big figure, its sentence beside it, centred on each other. */
+.fflFund {
+  display: grid;
+  gap: 16px;
+  padding-top: var(--ffl-space);
   border-top: 1px solid #202122; }
   @media (min-width: 1024px) {
-    .fflSection {
-      margin-top: 120px; } }
+    .fflFund {
+      grid-template-columns: 3fr 5fr;
+      gap: 60px;
+      align-items: center; } }
+  .fflFund .fflStats__value {
+    margin-bottom: 0;
+    font-size: clamp(72px, 40px + 8vw, 180px); }
+
+.fflFund__body {
+  max-width: 560px;
+  text-wrap: pretty; }
+
+/* Sections */
+.fflSection {
+  margin-top: var(--ffl-space);
+  padding-top: var(--ffl-space);
+  border-top: 1px solid #202122; }
 
 .fflSection__lede {
-  max-width: 720px; }
+  max-width: 720px;
+  margin-bottom: var(--ffl-space); }
 
 /* Steps */
 .fflSteps {
@@ -85,13 +110,14 @@
 .fflProject {
   display: grid;
   gap: 30px;
-  padding: 40px 0;
+  padding: var(--ffl-space) 0;
   border-top: 1px solid #202122; }
+  .fflProject:last-child {
+    padding-bottom: 0; }
   @media (min-width: 1024px) {
     .fflProject {
       grid-template-columns: 3fr 5fr;
-      gap: 60px;
-      padding: 60px 0; } }
+      gap: 60px; } }
 
 @media (min-width: 1024px) {
   .fflProject__head {
@@ -132,6 +158,13 @@
 
 .fflWork__item p {
   text-wrap: pretty; }
+
+/* Items without a photo sit on a card instead. */
+.fflWork__item--text {
+  align-self: start;
+  padding: 24px;
+  border-radius: 16px;
+  background: #202122; }
 
 /* Outro */
 .fflOutro {
