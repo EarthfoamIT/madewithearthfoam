@@ -1,5 +1,6 @@
 import { Award, ChevronLeft, ChevronRight, Users, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { boothOf } from '../data/media.js'
 import { youtubeEmbedUrl } from '../data/videos.js'
 import useYouTubeEnded from '../hooks/useYouTubeEnded.js'
 
@@ -168,7 +169,12 @@ function AwardCard({ item, meta, close }) {
                   aria-label={`View full size: ${photo.alt || 'photo'}`}
                   onClick={() => !didSwipe() && setZoomed(true)}
                 >
-                  <img src={photo.src} alt={photo.alt ?? ''} draggable="false" />
+                  <img
+                    src={photo.src}
+                    alt={photo.alt ?? ''}
+                    draggable="false"
+                    className={photo.logo ? 'mediaThumb--logo' : undefined}
+                  />
                 </button>
               )}
             </div>
@@ -191,7 +197,7 @@ function AwardCard({ item, meta, close }) {
                         <p.placeholder size={18} strokeWidth={1.25} />
                       </span>
                     ) : (
-                      <img src={p.src} alt="" />
+                      <img src={p.src} alt="" className={p.logo ? 'mediaThumb--logo' : undefined} />
                     )}
                   </button>
                 </li>
@@ -241,7 +247,9 @@ export default function MediaViewer({ ref, formatDate }) {
     close,
   }))
 
-  const meta = item && [formatDate(item), item.source, item.location].filter(Boolean).join(' · ')
+  const meta =
+    item &&
+    [formatDate(item), item.source, item.location, boothOf(item)].filter(Boolean).join(' · ')
   // Awards, and anything else with photos (exhibitions), open in the photo card.
   const isAward = item?.category === 'awards' || Boolean(item?.photos?.length)
 

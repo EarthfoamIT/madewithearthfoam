@@ -19,7 +19,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import MediaViewer from '../components/MediaViewer.jsx'
-import { MEDIA_CATEGORIES, TOP_ACHIEVEMENTS, mediaItems } from '../data/media.js'
+import { MEDIA_CATEGORIES, TOP_ACHIEVEMENTS, boothOf, mediaItems } from '../data/media.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import '../styles/media.css'
 
@@ -136,15 +136,16 @@ function CategoryTag({ item, today }) {
 }
 
 function Meta({ item }) {
-  const parts = [item.source, item.location].filter(Boolean)
+  const parts = [item.source, item.location, boothOf(item)].filter(Boolean)
   if (!parts.length) return null
   return <p className="text-14 color-gray7">{parts.join(' · ')}</p>
 }
 
 // Stands in for a missing photo (awards, until the photos arrive).
 function Thumb({ item }) {
-  const src = item.image ?? item.photos?.[0]?.src
-  if (src) return <img src={src} alt="" loading="lazy" />
+  const photo = item.image ? { src: item.image } : item.photos?.[0]
+  if (photo?.src)
+    return <img src={photo.src} alt="" loading="lazy" className={photo.logo ? 'mediaThumb--logo' : undefined} />
   const Icon = CATEGORY_ICONS[item.category]
   return (
     <span className="mediaThumb__placeholder" aria-hidden="true">
@@ -197,7 +198,10 @@ function TimelineRow({ item, onView, today }) {
         <EntryTitle item={item} onView={onView} className="h3" />
         <p className="text-14 color-gray7">
           {formatDate(item)}
-          {(item.source || item.location) && ` · ${[item.source, item.location].filter(Boolean).join(' · ')}`}
+          {[item.source, item.location, boothOf(item)]
+            .filter(Boolean)
+            .map((part) => ` · ${part}`)
+            .join('')}
         </p>
         {item.summary && <p className="mediaRow__summary color-gray8">{item.summary}</p>}
         <ActionHint item={item} />
@@ -440,6 +444,7 @@ export default function MediaPage() {
                       <p className="text-14 color-gray7">
                         {formatDate(item)}
                         {item.location && ` · ${item.location}`}
+                        {item.booth && ` · ${boothOf(item)}`}
                       </p>
                     </div>
                   </li>

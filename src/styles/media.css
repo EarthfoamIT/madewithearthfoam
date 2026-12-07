@@ -474,6 +474,15 @@
   height: 100%;
   color: #5E5E5E; }
 
+/* A logo (photo with logo: true) shows whole on white, not cropped to fill. */
+.mediaRow__thumb .mediaThumb--logo,
+.mediaCard__thumb .mediaThumb--logo,
+.awardCard__photo .mediaThumb--logo,
+.awardCard__thumbs .mediaThumb--logo {
+  object-fit: contain;
+  padding: 10%;
+  background: #fff; }
+
 /* --- Awards timeline: year rail on the left, one spine through every year --- */
 
 .awardsTimeline {

@@ -86,9 +86,9 @@ export const homeSections = [
     body: (
       <>
         <div className="richtext">
-          <p>Our latex comes from a network of 323 small, GOLS certified organic farms, and we pay our farmers a premium for the extra care organic crops take.</p>
-          <p>As a Fair for Life certified company, we also pay into a Development Fund for our factory workers, farmers, and tappers in Sri Lanka. They decide how to spend it.</p>
-          <p>As owners of our Sri Lankan factory and the architects of our fair trade network, we’ve always been active members of our local communities. Our team in Sri Lanka lives, works, votes, and sends their kids to school mere miles away from where our foam is made.</p>
+          <p>Our latex comes from a growing network of 1,848 small, GOLS certified organic farms across 3,000 hectares in Sri Lanka. We assure our farmers a guaranteed minimum pay plus a fair price premium for the extra care organic crops take. To keep our standards high and communication open, our field officers meet with every farmer and tapper once every three months to assess the condition of their certified lands and discuss any concerns.</p>
+          <p>As a Fair for Life certified company, we have also remitted over $1 Million USD into a dedicated Development Fund for our factory workers, farmers, and tappers in Sri Lanka. Managed democratically by a 24-member farmer-elected committee, they decide how to spend it - funding everything from health insurance, PPE, and school supplies to local hospital upgrades and biodiversity protection.</p>
+          <p>As owners of our Sri Lankan factory and the architects of our fair trade network, we’ve always been active members of our local communities. Our team lives, works, votes, and sends their kids to school mere miles away from where our foam is made.</p>
           <p>Environmental sustainability may be one of our top priorities, but caring for our planet would mean next to nothing if we didn’t care for our people.</p>
           <p>Here are some of the projects made possible by the fund. <Link to="/fair-for-life">See all our Fair for Life work</Link>.</p>
         </div>

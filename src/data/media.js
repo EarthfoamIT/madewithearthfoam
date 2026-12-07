@@ -11,7 +11,7 @@ import { VIDEOS, youtubeThumbnail } from './videos.js'
 // the order the card shows them (the first is also the thumbnail);
 // awardPhotos() and exhibitionPhotos() keep that order and pair each with its
 // alt text.
-const PHOTO_URLS = import.meta.glob('../assets/images/{awards,exhibitions}/*/*.{jpeg,jpg}', {
+const PHOTO_URLS = import.meta.glob('../assets/images/{awards,exhibitions}/*/*.{jpeg,jpg,png}', {
   eager: true,
   import: 'default',
 })
@@ -49,8 +49,12 @@ const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alt
 //             photo card, e.g. the trophy (or the booth) first, then our
 //             people. The first one is also the thumbnail. Until an award's
 //             are added its card shows two placeholder slides (award, people).
+//             Add logo: true to a photo that is a logo, so it shows whole
+//             on white instead of being cropped to fill.
 //   endDate   optional, for multi-day exhibitions and events
 //   location  optional, for exhibitions, events and awards
+//   booth     optional, our booth number(s) at an exhibition, e.g. 'C 07'
+//             or 'A99, A100' (shown as "Booths A99, A100")
 //   source    optional, publication or awarding body
 //   summary   optional, one or two sentences
 //   image     optional thumbnail; also what the viewer shows if nothing else
@@ -65,6 +69,9 @@ const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alt
 // First-place results. Within a year these awards are listed first, then
 // the rest (bronze, runner-up, merit) in the order they appear below.
 export const TOP_ACHIEVEMENTS = new Set(['Winner', 'Best Exporter', 'People’s Pinnacle Award'])
+
+// "Booth C 07" / "Booths A99, A100", for exhibitions where we have one.
+export const boothOf = (item) => item.booth && `Booth${item.booth.includes(',') ? 's' : ''} ${item.booth}`
 
 export const MEDIA_CATEGORIES = [
   { key: 'awards', label: 'Awards' },
@@ -87,15 +94,15 @@ export const mediaItems = [
     image: youtubeThumbnail(v.youtubeId),
     youtube: v.youtubeId,
   })),
-  {
-    id: 'sample-factory-open-day-2026',
-    category: 'events',
-    title: 'Sample: Factory open day',
-    date: '2026-12-05',
-    location: 'Horana, Sri Lanka',
-    summary: 'Placeholder for an upcoming event.',
-    image: team,
-  },
+  // {
+  //   id: 'sample-factory-open-day-2026',
+  //   category: 'events',
+  //   title: 'India Mattresstech 2027',
+  //   date: '2026-12-20',
+  //   location: 'Horana, Sri Lanka',
+  //   summary: 'Placeholder for an upcoming event.',
+  //   image: team,
+  // },
   {
     id: 'sample-newspaper-2026',
     category: 'press',
@@ -151,6 +158,57 @@ export const mediaItems = [
   },
   // Exhibitions, as sent by Earthfoam.
   {
+    id: 'exhibition-2027-interzum-guangzhou',
+    category: 'exhibitions',
+    title: 'Interzum Guangzhou 2027',
+    date: '2027-03-28',
+    endDate: '2027-03-31',
+    location: 'Canton Fair Complex, Guangzhou, China',
+    // Only the expo's logo until there are booth photos.
+    photos: exhibitionPhotos('2027-interzum-guangzhou', ['Interzum Guangzhou logo']).map((photo) => ({
+      ...photo,
+      logo: true,
+    })),
+  },
+  {
+    id: 'exhibition-2027-ciff-guangzhou',
+    category: 'exhibitions',
+    title: 'CIFF Guangzhou 2027',
+    date: '2027-03-18',
+    endDate: '2027-03-21',
+    location: 'Canton Fair Complex & PWTC Expo, Guangzhou, China',
+    summary: 'Canton Fair Complex & PWTC Expo, Pazhou district, Haizhu, Guangzhou',
+    // Only the expo's logo until there are booth photos.
+    photos: exhibitionPhotos('2027-ciff-guangzhou', ['CIFF (China International Furniture Fair) logo']).map(
+      (photo) => ({ ...photo, logo: true }),
+    ),
+  },
+  {
+    id: 'exhibition-2027-india-mattresstech',
+    category: 'exhibitions',
+    title: 'India Mattresstech 2027',
+    date: '2027-03-03',
+    endDate: '2027-03-06',
+    location: 'India Expo Centre and Mart (IEML), Greater Noida, India',
+    booth: 'C 07',
+    summary: 'India Expo Centre and Mart (IEML), 25-29, Knowledge Park II, Greater Noida, Uttar Pradesh 201310',
+    // Only the expo's logo until there are booth photos.
+    photos: exhibitionPhotos('2027-india-mattresstech', ['India Mattresstech Expo + Upholstery Supplies logo']).map(
+      (photo) => ({ ...photo, logo: true }),
+    ),
+  },
+  {
+    id: 'exhibition-2027-sri-lanka-expo',
+    category: 'exhibitions',
+    title: 'Sri Lanka Expo 2027',
+    date: '2027-01-14',
+    endDate: '2027-01-17',
+    location: 'BMICH, Colombo, Sri Lanka',
+    booth: 'A99, A100',
+    // Only the expo's logo until there are booth photos.
+    photos: exhibitionPhotos('2027-sri-lanka-expo', ['Sri Lanka Expo logo']).map((photo) => ({ ...photo, logo: true })),
+  },
+  {
     id: 'exhibition-2026-kofurn',
     category: 'exhibitions',
     title: 'Kofurn 2026',
@@ -168,6 +226,24 @@ export const mediaItems = [
     ]),
   },
   {
+    id: 'exhibition-2026-interzum-guangzhou',
+    category: 'exhibitions',
+    title: 'Interzum Guangzhou 2026',
+    date: '2026-03-28',
+    endDate: '2026-03-31',
+    location: 'Canton Fair Complex, Guangzhou, China',
+    photos: exhibitionPhotos('2026-interzum-guangzhou', [
+      'The Earthfoam team in front of the booth at Interzum Guangzhou 2026',
+      'Visitors at the Earthfoam booth',
+      'The Earthfoam booth, with mattresses and pillows on show',
+      'Visitors talking with the team at the booth counter',
+      'The side of the Earthfoam booth, with mattresses on display',
+      'The Earthfoam counter, “100% natural latex products”',
+      'Pillows and latex samples on display beside the flowers',
+      'The Earthfoam booth seen from down the aisle',
+    ]),
+  },
+  {
     id: 'exhibition-2026-ispa-expo',
     category: 'exhibitions',
     title: 'ISPA Expo 2026',
@@ -178,6 +254,20 @@ export const mediaItems = [
       'The Earthfoam team at the booth at ISPA Expo 2026',
       'The Earthfoam team with visitors at the booth',
       'The Earthfoam team with visitors at the booth',
+    ]),
+  },
+  {
+    id: 'exhibition-2025-interzum-jakarta',
+    category: 'exhibitions',
+    title: 'Interzum Jakarta 2025',
+    date: '2025-09-24',
+    endDate: '2025-09-27',
+    location: 'Jakarta International Expo (JIExpo), Kemayoran, Jakarta, Indonesia',
+    photos: exhibitionPhotos('2025-interzum-jakarta', [
+      'The Earthfoam booth at Interzum Jakarta 2025, under the “Good sleep grows on trees” wall',
+      'The Earthfoam team at the booth',
+      'A contour pillow stamped “Made in Sri Lanka” on display',
+      'Organic pillows and latex samples on the shelves',
     ]),
   },
   {
@@ -192,6 +282,18 @@ export const mediaItems = [
       'The “Good to the core” side of the Earthfoam booth',
       'The Earthfoam team with visitors at the booth',
       'Visitors at the Earthfoam booth',
+    ]),
+  },
+  {
+    id: 'exhibition-2025-interzum-guangzhou',
+    category: 'exhibitions',
+    title: 'Interzum Guangzhou 2025',
+    date: '2025-03-28',
+    endDate: '2025-03-31',
+    location: 'Canton Fair Complex, Guangzhou, China',
+    photos: exhibitionPhotos('2025-interzum-guangzhou', [
+      'The booth at Interzum Guangzhou 2025, with latex mattresses, pillows and foam on show',
+      'Pillows and latex samples on the shelves, under the Chinese, Sri Lankan and US flags',
     ]),
   },
   // Awards, as sent by Earthfoam. Only the year is known so far, so dates are
