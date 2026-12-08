@@ -215,7 +215,14 @@ function AwardCard({ item, meta, close }) {
           )}
           <h2 className="h3 mb-3">{item.title}</h2>
           {meta && <p className="text-14 color-gray7">{meta}</p>}
-          {item.summary && <p className="color-gray8 mt-4">{item.summary}</p>}
+          {item.description
+            ? item.description.map((para) => (
+                <p key={para} className="color-gray8 mt-4">
+                  {para}
+                </p>
+              ))
+            : item.summary && <p className="color-gray8 mt-4">{item.summary}</p>}
+          {item.tagline && <p className="color-sunset mt-4">{item.tagline}</p>}
         </div>
       </article>
       {zoomed && canZoom && (

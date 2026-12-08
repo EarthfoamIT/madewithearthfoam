@@ -1,17 +1,15 @@
 import carousel02 from '../assets/images/carousel-02.webp'
 import foamBlock from '../assets/images/foam-block.webp'
-import healthcareMedicalCamp from '../assets/images/healthcare-medical-camp.webp'
 import halfHeightPillow01 from '../assets/images/half-height-pillow-01.webp'
-import team from '../assets/images/team.webp'
 import { HERO_VIDEOS } from './site.js'
 import { VIDEOS, youtubeThumbnail } from './videos.js'
 
-// Award and exhibition photos, one folder per entry in
-// assets/images/awards/ and assets/images/exhibitions/. Files are numbered in
-// the order the card shows them (the first is also the thumbnail);
-// awardPhotos() and exhibitionPhotos() keep that order and pair each with its
-// alt text.
-const PHOTO_URLS = import.meta.glob('../assets/images/{awards,exhibitions}/*/*.{jpeg,jpg,png}', {
+// Award, exhibition and event photos, one folder per entry in
+// assets/images/awards/, assets/images/exhibitions/ and assets/images/events/.
+// Files are numbered in the order the card shows them (the first is also the
+// thumbnail); awardPhotos(), exhibitionPhotos() and eventPhotos() keep that
+// order and pair each with its alt text.
+const PHOTO_URLS = import.meta.glob('../assets/images/{awards,exhibitions,events}/*/*.{jpeg,jpg,png}', {
   eager: true,
   import: 'default',
 })
@@ -26,10 +24,11 @@ function photosIn(dir, alts) {
 
 const awardPhotos = (folder, alts) => photosIn(`awards/${folder}`, alts)
 const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alts)
+const eventPhotos = (folder, alts) => photosIn(`events/${folder}`, alts)
 
 // Gallery (/gallery).
 //
-// !! SAMPLE CONTENT !! Apart from the videos, exhibitions and awards, every entry below is
+// !! SAMPLE CONTENT !! Apart from the videos, events, exhibitions and awards, every entry below is
 // a placeholder that shows how the page lays out. Replace them with the real
 // exhibitions, press etc. before launch.
 //
@@ -45,7 +44,7 @@ const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alt
 //             filled in.
 //   period    optional label shown instead of a year-only date, e.g. '2022/23'
 //   achievement  awards only: the result, e.g. 'Winner', 'Bronze Award'
-//   photos    awards and exhibitions: [{ src, alt }], shown in order in the
+//   photos    awards, exhibitions and events: [{ src, alt }], shown in order in the
 //             photo card, e.g. the trophy (or the booth) first, then our
 //             people. The first one is also the thumbnail. Until an award's
 //             are added its card shows two placeholder slides (award, people).
@@ -56,7 +55,10 @@ const exhibitionPhotos = (folder, alts) => photosIn(`exhibitions/${folder}`, alt
 //   booth     optional, our booth number(s) at an exhibition, e.g. 'C 07'
 //             or 'A99, A100' (shown as "Booths A99, A100")
 //   source    optional, publication or awarding body
-//   summary   optional, one or two sentences
+//   summary   optional, one or two sentences, shown in the list view
+//   description  optional, a few short paragraphs ['…', '…'], shown in the
+//             photo viewer instead of the summary
+//   tagline   optional closing line under the description, in the accent colour
 //   image     optional thumbnail; also what the viewer shows if nothing else
 //   Then at most one of these, which decides the card's action:
 //   youtube   YouTube video ID  plays in the viewer (see src/data/videos.js)
@@ -141,20 +143,89 @@ export const mediaItems = [
     href: 'https://example.com',
   },
   {
-    id: 'sample-community-event-2025',
-    category: 'events',
-    title: 'Sample: Community medical camp',
-    date: '2025-11-08',
-    location: 'Badalkumbura, Sri Lanka',
-    image: healthcareMedicalCamp,
-  },
-  {
     id: 'sample-newspaper-2025',
     category: 'press',
     title: 'Sample: Business section interview',
     date: '2025-05-03',
     source: 'Newspaper name',
     image: carousel02,
+  },
+  // Events, as sent by Earthfoam.
+  {
+    id: 'event-2026-annual-get-together',
+    category: 'events',
+    title: 'Annual Get-Together 2026',
+    date: '2026-10-17',
+    location: 'Club Hotel Dolphin, Negombo, Sri Lanka',
+    summary: 'A day out for the whole team, with team-building games and Earthfoam Singing Star, Season 3.',
+    description: [
+      'Our Annual Get-Together took the team to Club Hotel Dolphin in Negombo for a day away from work. Team-building games mixed fun with a little learning, and gave colleagues the chance to get to know each other beyond the usual workplace.',
+      'The day closed with Earthfoam Singing Star, Season 3, where our people showed off talents we don’t always get to see at work.',
+    ],
+    tagline: 'One Team. One Spirit. Countless Memories.',
+    photos: eventPhotos('2026-annual-get-together', [
+      'The Earthfoam team under the “Annual Meetup 2026” arch at Club Hotel Dolphin',
+      'The whole team together on the beach at Negombo',
+      'Team members welcomed with flower garlands',
+      'Team members cheering during a team-building game',
+      'Teams in costume on stage for a team-building challenge',
+      'A group of team members on the hotel lawn',
+      'Team members at lunch',
+      'A contestant singing on stage at Earthfoam Singing Star',
+      'Team members dancing on the beach',
+      'The Earthfoam Singing Star, Season 3 winner and runners-up with their prizes',
+      'The Singing Star winner receiving the trophy on stage',
+      'The live band on stage in the evening',
+    ]),
+  },
+  {
+    id: 'event-2026-premier-league',
+    category: 'events',
+    title: 'Earthfoam Premier League 2026',
+    date: '2026-03-22',
+    summary: '18 teams from across the Earthfoam Group met for a day of limited-overs cricket.',
+    description: [
+      '18 teams from companies and divisions across the Earthfoam Group played a day of limited-overs cricket, full of close finishes and standout performances.',
+      'Win or lose, every team played its part, and the day brought colleagues together through a shared love of the game.',
+    ],
+    tagline: '18 Teams. One Passion. One Earthfoam.',
+    photos: eventPhotos('2026-premier-league', [
+      'The champions lifting the Earthfoam Premier League 2026 trophy, with fireworks on the stage',
+      'The teams lined up for the opening ceremony',
+      'The teams parading with their flags',
+      'Lighting the traditional oil lamp at the opening ceremony',
+      'A bowler running in during a match',
+      'A batsman playing a shot',
+      'The captains and umpires at the toss',
+      'One of the teams on stage in front of the league backdrop',
+      'A team celebrating on the field',
+      'The trophies on display',
+      'The runners-up on stage with their medals',
+      'The champions on stage with the trophy',
+    ]),
+  },
+  {
+    id: 'event-2026-womens-day',
+    category: 'events',
+    title: 'International Women’s Day 2026',
+    date: '2026-03-09',
+    location: 'Earthfoam boardroom',
+    summary:
+      'A talk on women’s health and wellbeing by Dr. (Mrs.) Menik Erandika Ovitarachchi, DMO, District Hospital Ingiriya, then a celebration of the women of Earthfoam.',
+    description: [
+      'We marked International Women’s Day in the Earthfoam boardroom. Dr. (Mrs.) Menik Erandika Ovitarachchi, DMO of District Hospital Ingiriya, opened with a talk on women’s health, wellbeing and empowerment.',
+      'The team then came together to celebrate the women whose dedication helps Earthfoam grow, and our commitment to a workplace where they can keep growing too.',
+    ],
+    tagline: 'Celebrating Her Strength. Empowering Her Journey. Inspiring Every Generation.',
+    photos: eventPhotos('2026-womens-day', [
+      'The women of Earthfoam together in the boardroom on Women’s Day',
+      'The Earthfoam Women’s Day 2026 cake, ringed with cupcakes',
+      'Team members listening during the guest session',
+      'A team member receiving a gift in front of the “Happy Women’s Day” balloons',
+      'A team member receiving a gift',
+      'A team member receiving a gift',
+      'The hosts in front of the Women’s Day backdrop',
+    ]),
   },
   // Exhibitions, as sent by Earthfoam.
   {
