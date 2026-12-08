@@ -1,0 +1,190 @@
+/* The "sleep" easter egg (src/components/SleepEgg.jsx). The page fades to
+   night, the stars come out, the moon draws itself in, the z's drift up,
+   then the message rises in line by line. */
+
+.sleepEgg {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #FFFFFF;
+  background: radial-gradient(120% 90% at 50% 0%, #1D2230 0%, #111318 55%, #0B0C0F 100%); }
+  .sleepEgg[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: sleepEggIn 0.8s ease-out both; }
+  .sleepEgg::backdrop {
+    background: transparent; }
+  .sleepEgg:focus {
+    outline: none; }
+
+/* The page behind doesn't scroll while it's open. */
+html:has(.sleepEgg[open]) {
+  overflow: hidden; }
+
+@keyframes sleepEggIn {
+  from {
+    opacity: 0; }
+  to {
+    opacity: 1; } }
+
+/* --- Stars --- */
+
+.sleepEgg__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; }
+
+.sleepEgg__star {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFFFFF;
+  opacity: 0;
+  animation: sleepEggTwinkle 3s ease-in-out infinite; }
+
+@keyframes sleepEggTwinkle {
+  0%, 100% {
+    opacity: 0.15; }
+  50% {
+    opacity: 0.9; } }
+
+/* --- Moon and z's --- */
+
+.sleepEgg__message {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(88vw, 460px);
+  text-align: center; }
+
+.sleepEgg__moon {
+  position: relative;
+  margin-bottom: 16px; }
+  .sleepEgg__moon svg {
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(230, 130, 118, 0.45));
+    animation: sleepEggGlow 4s ease-in-out 2s infinite; }
+  .sleepEgg__moon path {
+    fill: rgba(230, 130, 118, 0);
+    stroke: #E68276;
+    stroke-width: 0.8;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sleepEggDraw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards, sleepEggFill 1s ease-out 1.8s forwards; }
+
+@keyframes sleepEggDraw {
+  to {
+    stroke-dashoffset: 0; } }
+
+@keyframes sleepEggFill {
+  to {
+    fill: rgba(230, 130, 118, 0.18); } }
+
+@keyframes sleepEggGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 18px rgba(230, 130, 118, 0.45)); }
+  50% {
+    filter: drop-shadow(0 0 32px rgba(230, 130, 118, 0.7)); } }
+
+.sleepEgg__z {
+  position: absolute;
+  left: 82%;
+  bottom: 70%;
+  font-family: "GT America", sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  color: #BAB8B8;
+  opacity: 0;
+  animation: sleepEggZ 3.6s ease-out infinite; }
+  /* Three z's, 1.2s apart on a 3.6s loop, so one is always rising. */
+  .sleepEgg__z:nth-child(2) {
+    animation-delay: 2.2s; }
+  .sleepEgg__z:nth-child(3) {
+    font-size: 22px;
+    animation-delay: 3.4s; }
+  .sleepEgg__z:nth-child(4) {
+    font-size: 26px;
+    animation-delay: 4.6s; }
+
+@keyframes sleepEggZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-8deg); }
+  20% {
+    opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(36px, -72px) rotate(12deg); } }
+
+/* --- Message --- */
+
+.sleepEgg__line {
+  opacity: 0;
+  animation: sleepEggRise 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) forwards; }
+  .sleepEgg__line:nth-child(2) {
+    animation-delay: 1.6s; }
+  .sleepEgg__line:nth-child(3) {
+    animation-delay: 1.8s; }
+  .sleepEgg__line:nth-child(4) {
+    animation-delay: 2.1s; }
+  .sleepEgg__line:nth-child(5) {
+    animation-delay: 2.5s; }
+
+@keyframes sleepEggRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px); }
+  to {
+    opacity: 1;
+    transform: none; } }
+
+.sleepEgg__done {
+  margin-top: 8px;
+  padding: 10px 24px; }
+  .sleepEgg__done:hover {
+    border-color: #E68276;
+    background-color: #E68276; }
+
+.sleepEgg__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background-color 0.3s; }
+  .sleepEgg__close:hover {
+    background: #E68276; }
+
+/* Reduced motion: the night scene just fades in, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .sleepEgg[open], .sleepEgg__line {
+    animation: sleepEggIn 0.4s ease-out both; }
+  .sleepEgg__star {
+    animation: none;
+    opacity: 0.5; }
+  .sleepEgg__moon svg {
+    animation: none; }
+  .sleepEgg__moon path {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill: rgba(230, 130, 118, 0.18); }
+  .sleepEgg__z {
+    display: none; } }

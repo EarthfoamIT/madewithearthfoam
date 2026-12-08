@@ -5,6 +5,7 @@ import ChatBot from '../components/ChatBot.jsx'
 import Footer from '../components/Footer.jsx'
 import Header from '../components/Header.jsx'
 import Newsletter from '../components/Newsletter.jsx'
+import SleepEgg from '../components/SleepEgg.jsx'
 
 // Shared page chrome. On the home page the fixed header is hidden
 // (`delayedHeader`) until the hero scrolls out of view. Other pages use a
@@ -26,6 +27,7 @@ export default function RootLayout() {
       {/* <Newsletter /> */}
       <Footer />
       <ChatBot />
+      <SleepEgg />
       {/* Every page loaded straight from the address bar gets the key
           "default", so without this a typed URL (often the 404) would jump
           to wherever the previously loaded page was scrolled. Keying those

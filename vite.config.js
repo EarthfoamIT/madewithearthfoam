@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import chatbotSample from './dev/chatbotSample.js'
 import orderTrackingSample from './dev/orderTrackingSample.js'
+import pingSample from './dev/pingSample.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -12,6 +13,8 @@ export default defineConfig(({ mode }) => {
       // Dev-only stand-ins for the API's /ordertracking and /chatbot endpoints.
       orderTrackingSample(env.ORDER_TRACKING_SAMPLE_DB),
       chatbotSample(env),
+      // Dev-only stand-in for the Vercel Function api/ping.js (sleep easter egg).
+      pingSample(),
     ],
   build: {
     // Hashed build output goes to /static/ so it can be cached as immutable

@@ -35,7 +35,8 @@ function canPlayChristmasVideo() {
 //
 // `className` styles the seal image; `wrapperClassName` is for placing it
 // (grid columns, margins). Outside the season both go on the one <img>.
-export default function Badge({ alt = '', className = '', wrapperClassName = '' }) {
+// `onClick` goes on the outer element (the footer uses it for the sleep easter egg).
+export default function Badge({ alt = '', className = '', wrapperClassName = '', onClick }) {
   if (!isChristmasSeason()) {
     return (
       <img
@@ -44,11 +45,12 @@ export default function Badge({ alt = '', className = '', wrapperClassName = '' 
         width="161"
         height="216"
         className={`${wrapperClassName} ${className}`.trim() || undefined}
+        onClick={onClick}
       />
     )
   }
   return (
-    <span className={`badgeChristmas ${wrapperClassName}`.trim()}>
+    <span className={`badgeChristmas ${wrapperClassName}`.trim()} onClick={onClick}>
       <img src={badge} alt="" aria-hidden="true" width="161" height="216" className={className || undefined} />
       {canPlayChristmasVideo() ? (
         <video

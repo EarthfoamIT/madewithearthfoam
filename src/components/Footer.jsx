@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { ADDRESS_LINES, CONTACT } from '../data/site.js'
+import { tapSleepEgg } from '../lib/sleepEgg.js'
 import Badge from './Badge.jsx'
 import Tagline from './Tagline.jsx'
 
@@ -11,6 +12,7 @@ export default function Footer() {
           alt="Made with Earthfoam"
           className="lg:w-full h-auto"
           wrapperClassName="col-start-1 col-span-1 lg:w-full ml-a mr-a"
+          onClick={tapSleepEgg}
         />
 
         <div className="lg:col-start-2 lg:col-span-2 lg:pl-3 text-center lg:text-left mb-5 lg:mb-0">
