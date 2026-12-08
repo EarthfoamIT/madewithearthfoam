@@ -1,6 +1,5 @@
-import carousel02 from '../assets/images/carousel-02.webp'
-import foamBlock from '../assets/images/foam-block.webp'
-import halfHeightPillow01 from '../assets/images/half-height-pillow-01.webp'
+import oemBrochureCover from '../assets/images/brochures/oem-brochure-cover.webp'
+import pillowCatalogCover from '../assets/images/brochures/pillow-catalog-cover.webp'
 import { HERO_VIDEOS } from './site.js'
 import { VIDEOS, youtubeThumbnail } from './videos.js'
 
@@ -28,16 +27,15 @@ const eventPhotos = (folder, alts) => photosIn(`events/${folder}`, alts)
 
 // Gallery (/gallery).
 //
-// !! SAMPLE CONTENT !! Apart from the videos, events, exhibitions and awards, every entry below is
-// a placeholder that shows how the page lays out. Replace them with the real
-// exhibitions, press etc. before launch.
+// !! SAMPLE CONTENT !! 'sample-story-video' is a placeholder that reuses the
+// brand film from the home page. Everything else is real.
 //
 // Fields:
 //   id        unique slug
 //   category  one of the MEDIA_CATEGORIES keys
 //   title     headline
 //   date      'YYYY-MM-DD'. Start date for multi-day events; publish date for
-//             articles, press and brochures. Drives the calendar view.
+//             press and brochures. Drives the calendar view.
 //             Just 'YYYY' is allowed when only the year is known (awards so
 //             far). It then shows as the year, sits under "Also in <year>"
 //             in the calendar, and moves into its month once a full date is
@@ -63,9 +61,10 @@ const eventPhotos = (folder, alts) => photosIn(`events/${folder}`, alts)
 //   Then at most one of these, which decides the card's action:
 //   youtube   YouTube video ID  plays in the viewer (see src/data/videos.js)
 //   video     { src, poster? }  self-hosted file, plays in the viewer
-//   file      PDF url (brochures)  opens in a new tab
-//   href      external url (articles)  opens in a new tab
-//   (none)    the image opens in the viewer (press clippings, award photos)
+//   file      PDF url (brochures)  opens in the viewer, behind a loading
+//             screen (in a new tab on browsers that can't show PDFs inline)
+//   href      external url (online press articles)  opens in a new tab
+//   (none)    the image opens in the viewer (newspaper clippings, award photos)
 //             With no image either, the entry just shows (awards for now).
 
 // First-place results. Within a year these awards are listed first, then
@@ -79,8 +78,8 @@ export const MEDIA_CATEGORIES = [
   { key: 'awards', label: 'Awards' },
   { key: 'exhibitions', label: 'Exhibitions' },
   { key: 'events', label: 'Events' },
+  // Newspaper clippings and online articles alike.
   { key: 'press', label: 'In the Press' },
-  { key: 'articles', label: 'Articles' },
   { key: 'brochures', label: 'Brochures' },
   { key: 'videos', label: 'Videos' },
 ]
@@ -105,23 +104,24 @@ export const mediaItems = [
   //   summary: 'Placeholder for an upcoming event.',
   //   image: team,
   // },
+  // Brochures, as sent by Earthfoam. The cover is page 1 of the PDF.
   {
-    id: 'sample-newspaper-2026',
-    category: 'press',
-    title: 'Sample: Newspaper feature on natural latex',
-    date: '2026-08-02',
-    source: 'Newspaper name',
-    summary: 'Placeholder clipping. The scanned page opens full size in the viewer.',
-    image: carousel02,
+    id: 'brochure-oem-retail-ready',
+    category: 'brochures',
+    title: 'OEM Brochure: Retail Ready Program',
+    date: '2026-11-16',
+    summary: 'Who we are, where our organic latex comes from, and how we make retail-ready products for your brand.',
+    image: oemBrochureCover,
+    file: '/assets/brochures/earthfoam-oem-brochure.pdf',
   },
   {
-    id: 'sample-brochure-2026',
+    id: 'brochure-latex-pillows',
     category: 'brochures',
-    title: 'Sample: Earthfoam product brochure 2026',
-    date: '2026-06-01',
-    summary: 'Placeholder brochure. Point `file` at the PDF in public/assets.',
-    image: halfHeightPillow01,
-    file: '/assets/2026-PVL-Cert-GOLS.pdf',
+    title: 'Earthfoam Latex Pillows Catalogue',
+    date: '2026-10-01',
+    summary: 'Our organic and natural latex pillows, with custom covers and packaging for private label lines.',
+    image: pillowCatalogCover,
+    file: '/assets/brochures/earthfoam-pillow-catalog.pdf',
   },
   {
     id: 'sample-story-video',
@@ -131,24 +131,6 @@ export const mediaItems = [
     summary: 'Placeholder video, using the brand story film from the home page.',
     image: HERO_VIDEOS.background.poster,
     video: { src: HERO_VIDEOS.story.src, poster: HERO_VIDEOS.background.poster },
-  },
-  {
-    id: 'sample-article-2026',
-    category: 'articles',
-    title: 'Sample: Online article about fair trade rubber',
-    date: '2026-02-14',
-    source: 'Publication name',
-    summary: 'Placeholder article. Set `href` to the article’s URL.',
-    image: foamBlock,
-    href: 'https://example.com',
-  },
-  {
-    id: 'sample-newspaper-2025',
-    category: 'press',
-    title: 'Sample: Business section interview',
-    date: '2025-05-03',
-    source: 'Newspaper name',
-    image: carousel02,
   },
   // Events, as sent by Earthfoam.
   {

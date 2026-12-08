@@ -1,4 +1,4 @@
-import { Award, ChevronLeft, ChevronRight, Users, X } from 'lucide-react'
+import { ArrowUpRight, Award, BookOpen, ChevronLeft, ChevronRight, Users, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { boothOf } from '../data/media.js'
 import { youtubeEmbedUrl } from '../data/videos.js'
@@ -232,6 +232,81 @@ function AwardCard({ item, meta, close }) {
   )
 }
 
+// Brochure PDFs are big (18 MB or so). Fetch the file ourselves so the
+// loading screen can show real progress, then hand the finished file to the
+// browser's PDF viewer. If the fetch fails, the iframe loads the file itself.
+function BrochureViewer({ item, close }) {
+  const [state, setState] = useState({ url: null, progress: null, failed: false })
+
+  useEffect(() => {
+    const abort = new AbortController()
+    let blobUrl = null
+    ;(async () => {
+      try {
+        const res = await fetch(item.file, { signal: abort.signal })
+        if (!res.ok) throw new Error(res.status)
+        const total = Number(res.headers.get('Content-Length')) || 0
+        const reader = res.body.getReader()
+        const chunks = []
+        let loaded = 0
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          chunks.push(value)
+          loaded += value.length
+          if (total) setState((s) => ({ ...s, progress: Math.min(loaded / total, 1) }))
+        }
+        blobUrl = URL.createObjectURL(new Blob(chunks, { type: 'application/pdf' }))
+        setState({ url: blobUrl, progress: 1, failed: false })
+      } catch (err) {
+        if (err.name !== 'AbortError') setState({ url: item.file, progress: null, failed: true })
+      }
+    })()
+    return () => {
+      abort.abort()
+      if (blobUrl) URL.revokeObjectURL(blobUrl)
+    }
+  }, [item.file])
+
+  const [shown, setShown] = useState(false)
+  const loading = !shown
+  const percent = state.progress == null ? null : Math.round(state.progress * 100)
+
+  return (
+    <figure className="mediaViewer__figure">
+      <button onClick={close} className="mediaViewer__close cursor-pointer" aria-label="Close">
+        <X size={22} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      <div className="brochureViewer" aria-busy={loading}>
+        {state.url && (
+          <iframe src={state.url} title={item.title} onLoad={() => setShown(true)} data-shown={shown || undefined} />
+        )}
+        {loading && (
+          <div className="brochureViewer__loading" role="status">
+            {item.image && <img src={item.image} alt="" className="brochureViewer__cover" />}
+            <BookOpen className="color-sunset" size={28} strokeWidth={1.25} aria-hidden="true" />
+            <p className="eyebrow-sm">{state.url ? 'Opening brochure' : 'Loading brochure'}</p>
+            <div className="brochureViewer__bar" data-indeterminate={percent == null || undefined}>
+              <span style={percent == null ? undefined : { width: `${percent}%` }} />
+            </div>
+            <p className="text-14 color-gray7">{percent == null ? 'Just a moment' : `${percent}%`}</p>
+          </div>
+        )}
+      </div>
+      <figcaption className="mediaViewer__caption brochureViewer__caption">
+        <div>
+          <p className="h4">{item.title}</p>
+          {item.summary && <p className="text-14 color-gray7 mt-1">{item.summary}</p>}
+        </div>
+        <a href={item.file} target="_blank" rel="noreferrer" className="brochureViewer__open text-14">
+          Open in new tab
+          <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
 // Full-screen <dialog> for the Gallery: plays an entry's video, shows its
 // image (press clippings) full size, or opens an award's card. Exposes
 // open(item).
@@ -263,7 +338,7 @@ export default function MediaViewer({ ref, formatDate }) {
   return (
     <dialog
       ref={dialogRef}
-      className={`modal mediaViewer p-0${isAward ? ' mediaViewer--card' : ''}`}
+      className={`modal mediaViewer p-0${isAward ? ' mediaViewer--card' : ''}${item?.file ? ' mediaViewer--brochure' : ''}`}
       aria-label={item?.title}
       onClick={(e) => e.target === dialogRef.current && close()}
       onClose={(e) => {
@@ -274,7 +349,8 @@ export default function MediaViewer({ ref, formatDate }) {
       }}
     >
       {item && isAward && <AwardCard key={item.id} item={item} meta={meta} close={close} />}
-      {item && !isAward && (
+      {item?.file && <BrochureViewer key={item.id} item={item} close={close} />}
+      {item && !isAward && !item.file && (
         <figure className="mediaViewer__figure">
           <button onClick={close} className="mediaViewer__close cursor-pointer" aria-label="Close">
             <X size={22} strokeWidth={1.5} aria-hidden="true" />

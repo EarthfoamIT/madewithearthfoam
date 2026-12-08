@@ -939,3 +939,95 @@
 @media (prefers-reduced-motion: reduce) {
   .photoLightbox__stage img {
     animation: none; } }
+
+/* --- Brochure in the viewer: the PDF, behind a loading screen until it's
+   downloaded and the browser has drawn it --- */
+
+.mediaViewer--brochure {
+  width: min(92vw, 1280px); }
+
+.brochureViewer {
+  position: relative;
+  height: 78vh;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #202122; }
+  .brochureViewer iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity 0.4s; }
+  .brochureViewer iframe[data-shown] {
+    opacity: 1; }
+
+.brochureViewer__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  isolation: isolate; }
+
+/* The cover, dimmed and blurred behind the progress. */
+.brochureViewer__cover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+  filter: blur(24px);
+  transform: scale(1.1); }
+
+.brochureViewer__bar {
+  position: relative;
+  width: 180px;
+  height: 2px;
+  margin-top: 4px;
+  border-radius: 1000px;
+  overflow: hidden;
+  background: #313131; }
+  .brochureViewer__bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: #E68276;
+    transition: width 0.2s linear; }
+  .brochureViewer__bar[data-indeterminate] span {
+    width: 35%;
+    animation: brochureBar 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+
+@keyframes brochureBar {
+  from {
+    transform: translateX(-100%); }
+  to {
+    transform: translateX(290%); } }
+
+.brochureViewer__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 24px; }
+
+.brochureViewer__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #E68276;
+  white-space: nowrap; }
+  .brochureViewer__open:hover {
+    text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brochureViewer iframe {
+    transition: none; }
+  .brochureViewer__bar[data-indeterminate] span {
+    animation-duration: 3s; } }

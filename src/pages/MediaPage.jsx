@@ -8,7 +8,6 @@ import {
   ChevronRight,
   CirclePlay,
   Download,
-  FileText,
   GitCommitVertical,
   ImageIcon,
   LayoutGrid,
@@ -21,6 +20,7 @@ import { useSearchParams } from 'react-router'
 import MediaViewer from '../components/MediaViewer.jsx'
 import { MEDIA_CATEGORIES, TOP_ACHIEVEMENTS, boothOf, mediaItems } from '../data/media.js'
 import usePageMeta from '../hooks/usePageMeta.js'
+import { canShowPdf } from '../lib/canShowPdf.js'
 import '../styles/media.css'
 
 const CATEGORY_ICONS = {
@@ -28,7 +28,6 @@ const CATEGORY_ICONS = {
   exhibitions: Presentation,
   events: CalendarDays,
   press: Newspaper,
-  articles: FileText,
   brochures: BookOpen,
   videos: CirclePlay,
 }
@@ -73,7 +72,7 @@ function formatDate(item) {
 }
 
 // Only things that happen on a date (events, exhibitions) can be upcoming.
-// Videos, press, articles etc. are dated by release, so they never are.
+// Videos, press, brochures etc. are dated by release, so they never are.
 const SCHEDULED = new Set(['events', 'exhibitions'])
 const isUpcoming = (item, today) => SCHEDULED.has(item.category) && (item.endDate || item.date) >= today
 
@@ -83,7 +82,10 @@ const isTop = (item) => (TOP_ACHIEVEMENTS.has(item.achievement) ? 1 : 0)
 
 function actionFor(item) {
   if (item.video || item.youtube) return { label: 'Watch', icon: Play }
-  if (item.file) return { label: 'Open PDF', icon: Download, href: item.file }
+  if (item.file)
+    return canShowPdf()
+      ? { label: 'Read', icon: BookOpen }
+      : { label: 'Open PDF', icon: Download, href: item.file }
   if (item.href) return { label: 'Read', icon: ArrowUpRight, href: item.href }
   if (item.image || item.photos?.length || item.category === 'awards') return { label: 'View', icon: ImageIcon }
   return null
