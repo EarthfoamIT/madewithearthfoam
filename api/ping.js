@@ -35,6 +35,26 @@ function countryName(code) {
   }
 }
 
+// Vercel gives the region as the ISO 3166-2 code without the country part.
+// Sri Lanka's provinces are numbers (LK-1 is Western), so name them; other
+// countries' codes pass through as they are.
+const LK_PROVINCES = {
+  1: 'Western Province',
+  2: 'Central Province',
+  3: 'Southern Province',
+  4: 'Northern Province',
+  5: 'Eastern Province',
+  6: 'North Western Province',
+  7: 'North Central Province',
+  8: 'Uva Province',
+  9: 'Sabaragamuwa Province',
+}
+
+function regionName(countryCode, region) {
+  if (countryCode === 'LK') return LK_PROVINCES[region] ?? region
+  return region
+}
+
 export async function POST(request) {
   const url = process.env.SLEEP_EGG_SCRIPT_URL
   const secret = process.env.SLEEP_EGG_SECRET
@@ -52,6 +72,7 @@ export async function POST(request) {
   }
 
   const h = request.headers
+  const countryCode = header(h, 'x-vercel-ip-country')
   const payload = {
     secret,
     how: text(body.how, 60),
@@ -63,8 +84,8 @@ export async function POST(request) {
     referrer: text(body.referrer, 300),
     browser: text(h.get('user-agent'), 300),
     city: header(h, 'x-vercel-ip-city'),
-    region: header(h, 'x-vercel-ip-country-region'),
-    country: countryName(header(h, 'x-vercel-ip-country')),
+    region: regionName(countryCode, header(h, 'x-vercel-ip-country-region')),
+    country: countryName(countryCode),
   }
 
   try {
