@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, MessagesSquare, Vote } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, MapPin, MessagesSquare, Vote } from 'lucide-react'
 import { Link } from 'react-router'
 import fairForLife from '../assets/graphics/fair-for-life.webp'
 import deharagodaWater from '../assets/images/deharagoda-water.webp'
@@ -35,6 +35,11 @@ const GOVERNANCE = [
     icon: ClipboardCheck,
     title: 'The committee decides',
     text: 'The committee manages the fund, reviews annual progress and approves new projects.',
+  },
+  {
+    icon: MapPin,
+    title: 'Field officers on the ground',
+    text: 'In addition to collecting rubber, our field officers meet every farmer and tapper once every three months to assess the condition of their certified lands and discuss their concerns.',
   },
 ]
 
