@@ -1,13 +1,12 @@
-import { ArrowRight, ClipboardCheck, MapPin, MessagesSquare, Vote } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, Images, MapPin, MessagesSquare, Vote } from 'lucide-react'
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import fairForLife from '../assets/graphics/fair-for-life.webp'
-import deharagodaWater from '../assets/images/deharagoda-water.webp'
-import healthcareMedicalCamp from '../assets/images/healthcare-medical-camp.webp'
-import healthcareWaitingArea from '../assets/images/healthcare-waiting-area.webp'
-import ppeKitDistribution from '../assets/images/ppe-kit-distribution.webp'
 import { certifications } from '../data/certifications.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { ArrowUpRightIcon } from '../components/icons.jsx'
+import MediaViewer from '../components/MediaViewer.jsx'
+import '../styles/media.css'
 import '../styles/fair-for-life.css'
 
 const fairForLifeCert = certifications.find((cert) => cert.id === 'fair-for-life')
@@ -43,62 +42,253 @@ const GOVERNANCE = [
   },
 ]
 
-// Where the fund goes. Items with a photo, and a project page that tells
-// more of the story, link to it.
+// Project photos, one folder per project in assets/images/fair-for-life/,
+// numbered in the order the viewer shows them. covers/ holds a lighter copy
+// of each project's first photo, sized for its card.
+const PHOTO_URLS = import.meta.glob('../assets/images/fair-for-life/*/*.jpg', { eager: true, import: 'default' })
+const photoUrl = (path) => PHOTO_URLS[`../assets/images/fair-for-life/${path}`]
+const photosOf = (project) =>
+  project.alts.map((alt, i) => ({ src: photoUrl(`${project.id}/${String(i + 1).padStart(2, '0')}.jpg`), alt }))
+
+// Where the fund goes: areas, then groups, then one card per project. A
+// project's id is its photo folder. Groups with a project page link to it.
 const FUND_AREAS = [
   {
     title: 'Empowering farmers and families',
     summary: 'We invest directly in farmer livelihoods, workplace safety and education.',
-    items: [
+    groups: [
       {
         title: 'Better incomes and safer work',
         text: 'Rain guard subsidies help farmers boost their income, while free personal protective equipment (PPE) and first aid boxes keep them safe in the field.',
-        image: ppeKitDistribution,
-        alt: 'People in Sri Lanka receiving protective equipment',
         to: '/improving-productivity-and-working-conditions',
+        projects: [
+          {
+            id: 'rain-guards',
+            title: 'Rain guard subsidies',
+            text: 'Rain guards keep rubber trees tappable through the wet season, so farmers lose fewer working days. The fund subsidizes them for member farmers.',
+            alts: [
+              'Rubber trees fitted with rain guards above a green ground cover',
+              'A rubber plantation with rain guards on the trees',
+              'Rain-guarded rubber trees on a hillside plantation',
+            ],
+          },
+          {
+            id: 'ppe',
+            title: 'Protective equipment',
+            text: 'Free personal protective equipment for producers, so tapping and field work are safer.',
+            alts: [
+              'A farmer receiving a protective equipment kit',
+              'Producers collecting protective equipment kits',
+              'A producer speaking at a protective equipment handover',
+            ],
+          },
+          {
+            id: 'first-aid',
+            title: 'First aid boxes',
+            text: 'First aid boxes for farmers, so injuries in the field can be treated straight away.',
+            alts: [
+              'A farmer receiving a first aid box',
+              'First aid boxes handed over to farmers',
+              'A farmer receiving a first aid box at a collection centre',
+            ],
+          },
+        ],
       },
       {
         title: 'Health and life coverage',
         text: 'Annual medical camps pair with critical illness and health insurance, providing Rs. 1,000,000 for accidental death, Rs. 100,000 for natural death and Rs. 2,000 per day for hospitalization.',
-        image: healthcareMedicalCamp,
-        alt: 'A crowd of people in Sri Lanka waiting at a medical camp',
         to: '/increasing-access-to-healthcare',
+        projects: [
+          {
+            id: 'medical-camp',
+            title: 'Annual medical camp',
+            text: 'Every year, doctors hold a medical camp for our producers, with check-ups and tests. Every fair trade beneficiary is also covered by health insurance and critical illness cover.',
+            alts: [
+              'Producers being checked by doctors at a medical camp',
+              'A producer having an ECG at the medical camp',
+              'Health insurance booklets ready for producers',
+            ],
+          },
+        ],
       },
       {
         title: 'Education and training',
-        text: 'Alongside hands-on farmer training, we provide annual school kits for the children of farmers and factory staff, including 2,000 school bags for member families and 1,500 for students in Dithva in 2026.',
+        text: 'Alongside hands-on farmer training, we provide annual school kits for the children of farmers and factory staff, including 2,000 school bags for member families and 1,500 for students affected by Cyclone Ditwah in 2026.',
+        projects: [
+          {
+            id: 'school-supplies',
+            title: 'School supplies',
+            text: 'School kits every year for the children of factory employees and producers. In 2026 that means 2,000 school bags with accessories for member families, and 1,500 for students affected by Cyclone Ditwah.',
+            alts: [
+              'Children of producers and factory staff with their new school bags',
+              'A boy receiving a school bag',
+              'School bags handed out to producers’ families',
+            ],
+          },
+          {
+            id: 'training',
+            title: 'Training and development',
+            text: 'Hands-on training for producers, in the classroom and out in the plantations.',
+            alts: [
+              'Producers at a training session in a community hall',
+              'A trainer presenting to producers',
+              'Field officers showing tapping practice on a rubber tree',
+            ],
+          },
+        ],
       },
     ],
   },
   {
     title: 'Strengthening local communities',
     summary: 'From hospitals to classrooms, our farmers direct funds where neighbors need them most.',
-    items: [
+    groups: [
       {
         title: 'Healthcare',
-        text: 'Covered the Emergency Treatment Unit at Eheliyagoda Base Hospital, built a roofed waiting area with seating at Badalkumbura District Hospital, and ran a dengue prevention program in Ellawala.',
-        image: healthcareWaitingArea,
-        alt: 'People sitting in the covered waiting area at Badalkumbura Hospital',
         to: '/increasing-access-to-healthcare',
+        projects: [
+          {
+            id: 'waiting-area',
+            title: 'Hospital waiting area',
+            location: 'Badalkumbura District Hospital',
+            text: 'A new roofed waiting area with seating for patients at Badalkumbura District Hospital.',
+            alts: [
+              'Hospital staff and monks at the opening of the new roofed waiting area',
+              'Guests at the opening of the waiting area at Badalkumbura District Hospital',
+              'Hospital staff gathered for the handover ceremony',
+            ],
+          },
+          {
+            id: 'etu-cover',
+            title: 'Emergency Treatment Unit',
+            location: 'Eheliyagoda Base Hospital',
+            text: 'Curtains around the beds of the Emergency Treatment Unit at Eheliyagoda Base Hospital, giving patients privacy.',
+            alts: [
+              'Privacy curtains installed around the beds in the Emergency Treatment Unit',
+              'Nurses in the Emergency Treatment Unit with its new curtains',
+            ],
+          },
+          {
+            id: 'dengue',
+            title: 'Dengue prevention',
+            location: 'Ellawala',
+            text: 'A dengue prevention program in Ellawala, clearing the waste where mosquitoes breed.',
+            alts: [
+              'Volunteers clearing roadside waste to stop dengue mosquitoes breeding',
+              'A volunteer loading collected waste onto a truck',
+              'The clean-up convoy on the road in Ellawala',
+            ],
+          },
+        ],
       },
       {
         title: 'Schools',
-        text: 'Installed clean drinking water at Ellawala Deheragoda School, constructed a new building for Medagama Keenagoda School, and renovated the playground at Ellawala Pahalagama School.',
-        image: deharagodaWater,
-        alt: 'People standing in front of the new well at Ellawala Deheragoda School',
         to: '/strengthening-the-community',
+        projects: [
+          {
+            id: 'drinking-water',
+            title: 'Clean drinking water',
+            location: 'Ellawala Deheragoda School',
+            text: 'A new well bringing clean drinking water to Ellawala Deheragoda School.',
+            alts: [
+              'Students and guests at the handover of the new well',
+              'Guests inspecting the new well at the school',
+              'The gate of Ellawala Deheragoda School',
+            ],
+          },
+          {
+            id: 'medagama-school',
+            title: 'New school building',
+            location: 'Medagama Keenagoda School',
+            text: 'A new building for Medagama Keenagoda School.',
+            alts: [
+              'Students lined up in front of the new school building',
+              'Guests cutting the ribbon to open the new building',
+              'The opening ceremony at Medagama Keenagoda School',
+            ],
+          },
+          {
+            id: 'playground',
+            title: 'Playground renovation',
+            location: 'Ellawala Pahalagama School',
+            text: 'The playground at Ellawala Pahalagama School, levelled and renovated.',
+            alts: [
+              'The renovated playground at Ellawala Pahalagama School',
+              'The renovation handed over to the school',
+              'The playground being levelled',
+              'The playground after levelling',
+              'Grass growing back on the new playground',
+            ],
+          },
+        ],
       },
       {
         title: 'Community care',
-        text: 'Built a side wall for Kanuggala Community Hall, constructed a pagoda for Halwala Pawrupatha Temple, donated essential supplies to a Paleegala orphanage, and provided daily and training resources to the Badalkumbura Special Needs Training Center.',
+        projects: [
+          {
+            id: 'hall-wall',
+            title: 'Community hall wall',
+            location: 'Kanuggala Community Hall',
+            text: 'A new side wall for Kanuggala Community Hall.',
+            alts: [
+              'Children at Kanuggala Community Hall behind the new side wall',
+              'Guests planting a tree at the community hall',
+              'Workers laying the foundation for the side wall',
+            ],
+          },
+          {
+            id: 'pagoda',
+            title: 'Temple pagoda',
+            location: 'Halwala Pawrupatha Temple',
+            text: 'A new pagoda for Halwala Pawrupatha Temple.',
+            alts: [
+              'A monk receiving the donation for the new pagoda',
+              'Monks and guests looking over the pagoda plans',
+              'The foundation ceremony for the pagoda',
+            ],
+          },
+          {
+            id: 'orphanage',
+            title: 'Orphanage supplies',
+            location: 'Paleegala',
+            text: 'Sanitary items and other essentials donated to an orphanage in Paleegala.',
+            alts: ['Sanitary items and supplies donated to the orphanage', 'Supplies handed over to the orphanage staff'],
+          },
+          {
+            id: 'special-needs',
+            title: 'Special needs training center',
+            location: 'Badalkumbura',
+            text: 'Training materials and daily needs donated to the Special Needs Training Center at Badalkumbura.',
+            alts: [
+              'Students, staff and guests at the training center',
+              'Guests with staff at the training center',
+              'Students and families gathered for the donation',
+            ],
+          },
+        ],
       },
     ],
   },
   {
     title: 'Protecting our ecosystems',
     summary:
-      'We channel funds into soil and water conservation, biodiversity protection and deforestation prevention, including distributing ecologically important plants across our farming communities.',
-    items: [],
+      'We channel funds into soil and water conservation, biodiversity protection and deforestation prevention.',
+    groups: [
+      {
+        projects: [
+          {
+            id: 'plants',
+            title: 'Environmentally important plants',
+            text: 'Saplings of environmentally important plants, raised and handed out across our farming communities.',
+            alts: [
+              'Saplings in grow bags at the nursery',
+              'Young trees ready to hand out to farmers',
+              'A farmer collecting saplings',
+            ],
+          },
+        ],
+      },
+    ],
   },
 ]
 
@@ -121,6 +311,7 @@ function Stats({ stats }) {
 }
 
 export default function FairForLifePage() {
+  const viewerRef = useRef(null)
   usePageMeta({
     title: 'Fair for Life | Made With Earthfoam',
     description:
@@ -224,24 +415,55 @@ export default function FairForLifePage() {
                 <h3 className="h2">{area.title}</h3>
                 <p className="color-gray8 fflProject__summary">{area.summary}</p>
               </header>
-              {area.items.length > 0 && (
-                <ul className="fflWork">
-                  {area.items.map((item) => (
-                    <li key={item.title} className={`fflWork__item${item.image ? '' : ' fflWork__item--text'}`}>
-                      {item.image && (
-                        <img src={item.image} alt={item.alt} width="640" height="480" loading="lazy" className="mb-3" />
-                      )}
-                      <h4 className="h4 mb-1">{item.title}</h4>
-                      <p className="text-14 color-gray8">{item.text}</p>
-                      {item.to && (
-                        <Link to={item.to} className="fflProject__more text-14">
-                          Read the full story <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div className="fflGroups">
+                {area.groups.map((group) => (
+                  <section key={group.title ?? area.title} className="fflGroup">
+                    {group.title && (
+                      <header className="fflGroup__head">
+                        <h4 className="h3">{group.title}</h4>
+                        {group.text && <p className="color-gray8 fflGroup__text">{group.text}</p>}
+                        {group.to && (
+                          <Link to={group.to} className="fflProject__more text-14">
+                            Read the full story <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
+                        )}
+                      </header>
+                    )}
+                    <ul className="fflWork">
+                      {group.projects.map((project) => {
+                        const photos = photosOf(project)
+                        return (
+                          <li key={project.id}>
+                            <button
+                              type="button"
+                              className="fflCard"
+                              onClick={() => viewerRef.current.open({ ...project, photos, summary: project.text })}
+                            >
+                              <span className="fflCard__photo">
+                                <img
+                                  src={photoUrl(`covers/${project.id}.jpg`)}
+                                  alt=""
+                                  width="640"
+                                  height="480"
+                                  loading="lazy"
+                                />
+                                <span className="fflCard__count text-14">
+                                  <Images size={14} strokeWidth={1.75} aria-hidden="true" />
+                                  {photos.length} photos
+                                </span>
+                              </span>
+                              <span className="fflCard__title">{project.title}</span>
+                              {project.location && (
+                                <span className="fflCard__location text-14 color-gray7">{project.location}</span>
+                              )}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
             </article>
           ))}
         </div>
@@ -266,6 +488,7 @@ export default function FairForLifePage() {
           </div>
         </div>
       </div>
+      <MediaViewer ref={viewerRef} formatDate={() => null} />
     </section>
   )
 }
