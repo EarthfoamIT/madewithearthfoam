@@ -59,17 +59,212 @@ function PhotoControls({ index, count, step, className }) {
   )
 }
 
+const MAX_ZOOM = 5
+const DOUBLE_TAP_ZOOM = 2.5
+
+// Zoom for the full-size photo: pinch with two fingers, the mouse wheel (or a
+// trackpad pinch), or double-tap / double-click, always on the point under the
+// fingers or cursor. Once zoomed, one finger or the mouse drags the photo
+// around. The zoom rides on the CSS `scale` and `translate` properties, so it
+// doesn't fight the slide-in animation on `transform`.
+function useZoom(imgRef, stageRef) {
+  const [view, setViewState] = useState({ scale: 1, x: 0, y: 0, smooth: false })
+  // Gesture handlers read the latest view from here, between renders.
+  const viewRef = useRef(view)
+  const setView = (next) => {
+    viewRef.current = next
+    setViewState(next)
+  }
+  const pointers = useRef(new Map())
+  const gesture = useRef(null)
+  const moved = useRef(false)
+  const lastTap = useRef(null)
+  const lastPointerType = useRef('mouse')
+
+  // Keeps the photo from being dragged off screen: it may move only as far as
+  // it overflows the window.
+  const clamp = (scale, x, y) => {
+    const img = imgRef.current
+    if (!img || scale <= 1) return { scale: 1, x: 0, y: 0 }
+    const maxX = Math.max(0, (img.offsetWidth * scale - window.innerWidth) / 2)
+    const maxY = Math.max(0, (img.offsetHeight * scale - window.innerHeight) / 2)
+    return { scale, x: Math.min(maxX, Math.max(-maxX, x)), y: Math.min(maxY, Math.max(-maxY, y)) }
+  }
+
+  // Zoom to `scale` keeping the screen point (px, py) where it is.
+  const zoomAt = (scale, px, py, smooth = false, from = viewRef.current) => {
+    const img = imgRef.current
+    if (!img) return
+    const rect = img.getBoundingClientRect()
+    // The photo's centre before any zoom (scale is about the centre, so the
+    // centre only moves by the translate).
+    const cx = rect.left + rect.width / 2 - from.x
+    const cy = rect.top + rect.height / 2 - from.y
+    const next = Math.min(MAX_ZOOM, Math.max(1, scale))
+    const ratio = next / from.scale
+    const x = px - cx - ratio * (px - cx - from.x)
+    const y = py - cy - ratio * (py - cy - from.y)
+    setView({ ...clamp(next, x, y), smooth })
+  }
+
+  const reset = () => setView({ scale: 1, x: 0, y: 0, smooth: false })
+
+  // The wheel has to be a non-passive listener to stop the page scrolling.
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const onWheel = (e) => {
+      e.preventDefault()
+      // Trackpad pinches arrive as ctrl+wheel with small deltas; scale those up.
+      const delta = e.ctrlKey ? e.deltaY * 10 : e.deltaY
+      zoomAt(viewRef.current.scale * Math.exp(-delta * 0.002), e.clientX, e.clientY)
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false })
+    return () => stage.removeEventListener('wheel', onWheel)
+  })
+
+  const pinchOf = () => {
+    const [a, b] = [...pointers.current.values()]
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+  }
+
+  const handlers = {
+    onPointerDown: (e) => {
+      lastPointerType.current = e.pointerType
+      if (e.target.closest('[data-no-swipe]')) return
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pointers.current.size === 1) moved.current = false
+      if (pointers.current.size === 2) {
+        gesture.current = { type: 'pinch', start: pinchOf(), view: viewRef.current }
+        moved.current = true
+      } else if (pointers.current.size === 1 && viewRef.current.scale > 1) {
+        // No pointer capture: it would retarget the click to the stage,
+        // which closes the view.
+        gesture.current = { type: 'pan', x: e.clientX, y: e.clientY, view: viewRef.current }
+      }
+    },
+    onPointerMove: (e) => {
+      if (!pointers.current.has(e.pointerId)) return
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const g = gesture.current
+      if (g?.type === 'pinch' && pointers.current.size === 2) {
+        const now = pinchOf()
+        // Zoom about where the fingers started, then follow them as they move.
+        const scale = Math.min(MAX_ZOOM, Math.max(1, (g.view.scale * now.dist) / g.start.dist))
+        const ratio = scale / g.view.scale
+        const img = imgRef.current
+        const rect = img.getBoundingClientRect()
+        const cx = rect.left + rect.width / 2 - viewRef.current.x
+        const cy = rect.top + rect.height / 2 - viewRef.current.y
+        const x = now.x - cx - ratio * (g.start.x - cx - g.view.x)
+        const y = now.y - cy - ratio * (g.start.y - cy - g.view.y)
+        setView({ ...clamp(scale, x, y), smooth: false })
+      } else if (g?.type === 'pan') {
+        const dx = e.clientX - g.x
+        const dy = e.clientY - g.y
+        if (Math.abs(dx) + Math.abs(dy) > 4) moved.current = true
+        setView({ ...clamp(g.view.scale, g.view.x + dx, g.view.y + dy), smooth: false })
+      }
+    },
+    onPointerUp: (e) => {
+      if (!pointers.current.has(e.pointerId)) return
+      pointers.current.delete(e.pointerId)
+      if (pointers.current.size === 1 && viewRef.current.scale > 1) {
+        // One finger lifted mid-pinch: carry on panning with the other.
+        const [p] = [...pointers.current.values()]
+        gesture.current = { type: 'pan', x: p.x, y: p.y, view: viewRef.current }
+        return
+      }
+      if (pointers.current.size > 0) return
+      gesture.current = null
+      // Double-tap (touch and pen; the mouse has dblclick) toggles the zoom.
+      if (e.pointerType !== 'mouse' && !moved.current && e.target === imgRef.current) {
+        const now = Date.now()
+        const prev = lastTap.current
+        if (prev && now - prev.t < 300 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 30) {
+          lastTap.current = null
+          if (viewRef.current.scale > 1) setView({ scale: 1, x: 0, y: 0, smooth: true })
+          else zoomAt(DOUBLE_TAP_ZOOM, e.clientX, e.clientY, true)
+          moved.current = true
+          return
+        }
+        lastTap.current = { t: now, x: e.clientX, y: e.clientY }
+      }
+    },
+    onPointerCancel: (e) => {
+      pointers.current.delete(e.pointerId)
+      if (pointers.current.size === 0) gesture.current = null
+    },
+    onDoubleClick: (e) => {
+      // Browsers also fire dblclick after a double-tap, which the pointer
+      // handlers have already dealt with.
+      if (lastPointerType.current !== 'mouse' || e.target !== imgRef.current) return
+      if (viewRef.current.scale > 1) setView({ scale: 1, x: 0, y: 0, smooth: true })
+      else zoomAt(DOUBLE_TAP_ZOOM, e.clientX, e.clientY, true)
+    },
+  }
+
+  const style = {
+    scale: String(view.scale),
+    translate: `${view.x}px ${view.y}px`,
+    transition: view.smooth ? 'scale 0.3s ease, translate 0.3s ease' : 'none',
+  }
+
+  // zoomed: the photo is zoomed in. busy(): a pinch, pan or double-tap just
+  // happened, so the click that follows shouldn't close the view.
+  return {
+    zoomed: view.scale > 1,
+    handlers,
+    style,
+    reset,
+    busy: () => moved.current || pointers.current.size > 0,
+    pointerCount: () => pointers.current.size,
+  }
+}
+
 // Full-size view of an award photo, opened on top of the award card by
 // clicking the photo. Shares the card's place in the photos, so closing it
 // leaves the card on the photo last seen. Esc closes just this one.
 function PhotoLightbox({ photos, index, dir, step, onClose }) {
   const dialogRef = useRef(null)
+  const stageRef = useRef(null)
+  const imgRef = useRef(null)
   const photo = photos[index]
-  const [swipeHandlers, didSwipe] = useSwipe(step, photos.length > 1)
+  const zoom = useZoom(imgRef, stageRef)
+  // Swiping to the next photo only works at normal size; zoomed, a drag pans.
+  const [swipeHandlers, didSwipe] = useSwipe(step, photos.length > 1 && !zoom.zoomed)
 
   useEffect(() => {
     dialogRef.current?.showModal()
   }, [])
+
+  // A new photo starts unzoomed.
+  const { reset } = zoom
+  useEffect(() => {
+    reset()
+  }, [index]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Both the swipe and the zoom listen to the same pointer events. A second
+  // finger means a pinch, never a swipe.
+  const stageHandlers = { ...zoom.handlers }
+  if (swipeHandlers.onPointerDown) {
+    stageHandlers.onPointerDown = (e) => {
+      const pinching = zoom.pointerCount() > 0
+      zoom.handlers.onPointerDown(e)
+      if (pinching) swipeHandlers.onPointerCancel(e)
+      else swipeHandlers.onPointerDown(e)
+    }
+    stageHandlers.onPointerUp = (e) => {
+      const pinched = zoom.busy() && zoom.pointerCount() !== 1
+      zoom.handlers.onPointerUp(e)
+      if (pinched) swipeHandlers.onPointerCancel(e)
+      else swipeHandlers.onPointerUp(e)
+    }
+    stageHandlers.onPointerCancel = (e) => {
+      zoom.handlers.onPointerCancel(e)
+      swipeHandlers.onPointerCancel(e)
+    }
+  }
 
   return (
     <dialog
@@ -80,7 +275,7 @@ function PhotoLightbox({ photos, index, dir, step, onClose }) {
       onClick={(e) => {
         // Tapping the dark area around the photo closes; tapping the photo
         // itself (or ending a swipe) doesn't.
-        if (didSwipe()) return
+        if (didSwipe() || zoom.busy()) return
         if (e.target === e.currentTarget || e.target.classList.contains('photoLightbox__stage')) {
           dialogRef.current.close()
         }
@@ -98,8 +293,21 @@ function PhotoLightbox({ photos, index, dir, step, onClose }) {
       >
         <X size={22} strokeWidth={1.5} aria-hidden="true" />
       </button>
-      <div className="photoLightbox__stage" {...swipeHandlers}>
-        <img key={index} src={photo.src} alt={photo.alt ?? ''} data-dir={dir} draggable="false" />
+      <div
+        ref={stageRef}
+        className="photoLightbox__stage"
+        data-zoomed={zoom.zoomed || undefined}
+        {...stageHandlers}
+      >
+        <img
+          ref={imgRef}
+          key={index}
+          src={photo.src}
+          alt={photo.alt ?? ''}
+          data-dir={dir}
+          draggable="false"
+          style={zoom.style}
+        />
       </div>
       {photos.length > 1 && (
         <PhotoControls index={index} count={photos.length} step={step} className="photoLightbox__controls" />

@@ -897,10 +897,17 @@
   width: 100%;
   height: 100%;
   padding: 64px 16px 88px;
-  /* Horizontal swipes change photo. */
-  touch-action: pan-y;
+  /* Swipes change photo and pinches zoom, so the browser handles no
+     gestures of its own here. */
+  touch-action: none;
   -webkit-user-select: none;
   user-select: none; }
+  .photoLightbox__stage img {
+    cursor: zoom-in; }
+  .photoLightbox__stage[data-zoomed] img {
+    cursor: grab; }
+  .photoLightbox__stage[data-zoomed] img:active {
+    cursor: grabbing; }
   @media (min-width: 768px) {
     .photoLightbox__stage {
       padding: 64px 80px 96px; } }
