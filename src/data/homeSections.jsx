@@ -51,7 +51,7 @@ export const homeSections = [
     body: (
       <div className="richtext">
         <p>Earthfoam starts as the milky sap of rubber trees harvested by a collective of farmers in Sri Lanka.</p>
-        <p>When we first started making latex foam, we weren’t happy with the existing supply chains. We’ve spent the last several years building our own Fair For Life certified fair trade network of 323 small organic farms. It’s the largest in Sri Lanka, employing more than 1,700 workers (and counting). We’ve been able to ensure fair wages and working conditions for all of them.</p>
+        <p>When we first started making latex foam, we weren’t happy with the existing supply chains. We’ve spent the last several years building our own Fair For Life certified fair trade network of 1,848 small organic farms across 3,000 hectares. It’s the largest in Sri Lanka, and it’s still growing. We’ve been able to ensure fair wages and working conditions for all of them.</p>
         <p>Every one of these rubber tree farms is GOLS certified organic, which reduces water and energy use and boosts the biodiversity of the forests.</p>
         <p>Rubber tree forests are beautiful and highly sustainable. One tree can supply liquid latex sap for over 20 years and rubber trees have one of the highest carbon dioxide absorption rates. When our trees stop producing latex sap, the wood is burned to heat our rubber during the vulcanization process.</p>
       </div>

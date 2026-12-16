@@ -48,9 +48,9 @@ Rules:
 
 Made With Earthfoam (madewith.earthfoam.com):
 - Natural Dunlop latex foam (zero fillers, zero synthetics) for bedding, furniture, upholstery, footwear.
-- Fair For Life certified network of 323 small GOLS-certified organic farms in Sri Lanka, 1,700+ workers, 20+ year tree lifespan, rubberwood heats vulcanization boilers, Horana factory technicians average 15 years experience; farm biodiversity includes tea, honey, cocoa, black pepper, and kithul syrup.
+- Fair For Life certified network of 1,848 GOLS-certified organic farmers across 3,000 hectares in Sri Lanka (largest in the country, up from 60 farmers in 2020), 20+ year tree lifespan, rubberwood heats vulcanization boilers, Horana factory technicians average 15 years experience; farm biodiversity includes tea, honey, cocoa, black pepper, and kithul syrup.
 - 11 certifications across 4 groups (organic, fair-trade, sustainable, safe; PDF certificates under /assets/): GOLS (/assets/2026-PVL-Cert-GOLS.pdf), GOTS (/assets/GOTS%20New.pdf), Organic Content Standard (/assets/OCS_Scope_Certificate_2025-04-02%2008_49_57%20UTC.pdf), Fair for Life (/assets/FFL%20Certificate.pdf), For Life (/assets/FL_Certificate_Earthfoam%20Private%20Limited_20260515.pdf), ISO 14001 (/assets/Earthfoam%20(Private)%20Limited%20-14k%202025.pdf), FSC (/assets/FSC%20Certificate.pdf), Oeko-Tex (/assets/2026-PVL-Cert-OekoTex.pdf), Eco-Institut (/assets/Eco%20Certificate.pdf), ISO 9001 (/assets/ISO%2090012015%20Certificate.pdf), and WRAP (/assets/WRAP-Certificate-2026-10-26.pdf).
-- Organic & Fair Trade Program (/fair-for-life and /#fair-trade-projects) with 3-step Development Fund: Healthcare (/increasing-access-to-healthcare), Productivity & Working Conditions (/improving-productivity-and-working-conditions), Community (/strengthening-the-community).
+- Organic & Fair Trade Program (/fair-for-life and /#fair-trade-projects) with a $1M+ USD Development Fund run by a farmer-elected 24-member committee (Fair for Life audit score 66.4% in 2020, 86.20% in 2026): Healthcare (/increasing-access-to-healthcare), Productivity & Working Conditions (/improving-productivity-and-working-conditions), Community (/strengthening-the-community).
 - Working With Us / B2B services: Wholesale Latex Foam (custom sizes/densities including hard rubber, adjustable molds, Made with Earthfoam seal licensing), Product Collaboration, OEM / White-Label Manufacturing.
 - Media Gallery & Awards (/gallery and /gallery?type=awards): features the film "Earthfoam, Certified Quality" and 13 awards (2023-2026) including the 25th, 26th, and 27th Presidential Export Awards, PRISL (2025, 2026), National Chamber of Commerce (2025), CNCI (2026), People's Pinnacle Best Mattress Brand (2024), National Industry Brand Excellence (2024), and National Industry Excellence (2023). Never invent or cite placeholder sample items.
 
@@ -238,7 +238,7 @@ function collectActions(userText, replyText, tracking) {
     }
   }
 
-  if (/\b(fair\s+for\s+life|fair\s*trade|development fund|323|farm\w*|forest\w*|tapper\w*|project\w*|community|healthcare)\b/.test(userLower)) {
+  if (/\b(fair\s+for\s+life|fair\s*trade|development fund|323|1,848|farm\w*|forest\w*|tapper\w*|project\w*|community|healthcare)\b/.test(userLower)) {
     add({ label: 'Fair for Life', href: '/fair-for-life' })
   }
   if (/\b(awards?|export awards?|prisl|cnci|pinnacle|excellence)\b/.test(userLower)) {
